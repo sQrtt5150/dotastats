@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dota 2 Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101820;--panel:#18232f;--line:#26364a;--text:#e8edf3;--mute:#8497ab;--win:#4cc9a0;--loss:#e5546a;--gold:#d9ae55;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(900px 520px at 50% -8%,#1f3a52 0,transparent 65%) no-repeat,var(--bg);color:var(--text);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+#app{max-width:720px;margin:0 auto}
+h2,.num{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+h2{font-size:22px;font-weight:600;margin-bottom:12px}
+.top,section{background:rgba(24,35,47,.6);border:1px solid rgba(132,151,171,.2);border-radius:12px;padding:16px;margin-bottom:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mute{color:var(--mute);font-size:13px}
+.win{color:var(--win)}.loss{color:var(--loss)}
+.top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 16px}
+.ava{width:96px;height:96px;border-radius:50%;background:var(--line);object-fit:cover;flex:none}
+.name{font-family:"Barlow Condensed",sans-serif;font-size:42px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.rank{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:600;line-height:1.2;color:var(--gold);margin-top:2px}
+.wr+.wr{margin-top:18px}
+.wr-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wr-row b{font-weight:600;font-size:16px}
+.num{font-size:42px;font-weight:700;line-height:1.05}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--win)}
+.bar.l i{background:var(--loss)}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 16px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.form{display:flex;gap:3px;margin-top:12px}
+.form i{flex:1;height:8px;border-radius:2px}
+.form i.w{background:var(--win)}.form i.l{background:var(--loss)}
+.item{display:flex;align-items:center;gap:12px;padding:9px 0;color:inherit;text-decoration:none}
+.item+.item{border-top:1px solid var(--line)}
+.mt{border-left:3px solid;padding-left:10px}
+.mt.w{border-color:var(--win)}.mt.l{border-color:var(--loss)}
+.mt+.mt{border-top:1px solid var(--line)}
+.mt .item{align-items:center}
+.hl{display:flex;align-items:baseline;gap:8px;min-width:0}
+.hl b{display:block;min-width:0}
+.hl .sep{color:var(--mute)}
+.hl .res{flex:none}
+.dot{color:var(--mute);margin:0 8px}
+.dur{color:var(--mute);font-weight:500}
+.mt .hi{width:89px;height:50px}
+.mt .grow{display:flex;flex-direction:column;justify-content:center;gap:2px}
+.mt .hl{height:22px;line-height:22px}
+.mt .kda{line-height:26px}
+.mt .res{width:auto;text-align:left}
+.mt .kda{text-align:left}
+.more{display:block;width:100%;margin:2px 0 10px;padding:6px 0;background:rgba(132,151,171,.1);border:0;border-radius:8px;color:var(--mute);font-size:14px;line-height:1}
+.det{display:none;padding:0 0 12px}.det.open{display:block}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px}
+.dg .num{font-size:26px}
+.hi{width:58px;height:33px;border-radius:4px;object-fit:cover;background:var(--panel);flex:none}
+.grow{flex:1;min-width:0}
+.grow b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kda{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.kda u{text-decoration:none;color:var(--loss)}
+.res{width:78px;text-align:right;font-weight:600}
+.hr{text-align:right;min-width:70px}
+.hr .num{font-size:24px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.msg{padding:40px 0;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="app"><div class="msg">Загружаю статистику…</div></div>
+<script>
+const API = "https://api.opendota.com/api";
+const IMG = "https://cdn.cloudflare.steamstatic.com";
+const ID = new URLSearchParams(location.search).get("id") || "1856946618";
+const MEDALS = ["", "Herald", "Guardian", "Crusader", "Archon", "Legend", "Ancient", "Divine", "Immortal"];
+const S = { open: {}, det: {}, n: 25, p: null, wl: null, mt: [], hs: [], H: {}, at: 0 };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const get = p => fetch(API + p).then(r => { if (!r.ok) throw new Error(p + " → " + r.status); return r.json(); });
+const pct = (w, l) => (w + l) ? w / (w + l) * 100 : null;
+const fp = v => v == null ? "—" : v.toFixed(1) + "%";
+const cls = v => v == null ? "" : v >= 50 ? "win" : "loss";
+const dur = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const ago = ts => {
+  const s = Math.max(0, Date.now() / 1000 - ts);
+  if (s < 3600) return Math.max(1, Math.floor(s / 60)) + " мин назад";
+  if (s < 86400) return Math.floor(s / 3600) + " ч назад";
+  return Math.floor(s / 86400) + " дн назад";
+};
+const hero = id => S.H[id] || { name: "Герой #" + id, img: "" };
+const pic = h => h.img ? `<img class="hi" src="${esc(h.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="hi"></span>`;
+
+async function load() {
+  $("#app").innerHTML = '<div class="msg">Загружаю статистику…</div>';
+  const res = await Promise.allSettled([
+    get(`/players/${ID}`),
+    get(`/players/${ID}/wl`),
+    get(`/players/${ID}/matches?limit=25&significant=0`),
+    get(`/players/${ID}/heroes`),
+    get("/constants/heroes")
+  ]);
+  const v = res.map(r => r.status === "fulfilled" ? r.value : null);
+  if (res.every(r => r.status === "rejected")) {
+    $("#app").innerHTML = `<div class="msg">Не получилось загрузить<br><span class="mute">${esc(res[0].reason && res[0].reason.message)}</span><br><br><button onclick="load()">Повторить</button></div>`;
+    return;
+  }
+  S.p = v[0]; S.wl = v[1]; S.mt = Array.isArray(v[2]) ? v[2] : []; S.hs = Array.isArray(v[3]) ? v[3] : [];
+  S.H = {};
+  if (v[4]) for (const k in v[4]) {
+    const h = v[4][k];
+    S.H[k] = { name: h.localized_name, img: h.img ? IMG + h.img.split("?")[0] : "" };
+  }
+  S.at = Date.now();
+  render();
+}
+
+function render() {
+  const { p, wl, hs, n } = S;
+  const pf = (p && p.profile) || {};
+  const t = p && p.rank_tier, med = t ? Math.floor(t / 10) : 0, st = t ? t % 10 : 0;
+  const rank = t ? (MEDALS[med] || "?") + (st ? " " + st : "") : "Ранг не определён";
+  const sl = S.mt.slice(0, n).map(m => ({ ...m, won: (m.player_slot < 128) === !!m.radiant_win }));
+  const w = sl.filter(m => m.won).length, l = sl.length - w;
+  const all = wl ? pct(wl.win, wl.lose) : null, rec = pct(w, l);
+  const top5 = hs.filter(h => h.games > 0).sort((a, b) => b.games - a.games).slice(0, 5);
+
+  $("#app").innerHTML = `
+  <div class="top">
+    ${pf.avatarfull ? `<img class="ava" src="${esc(pf.avatarfull)}" alt="">` : `<span class="ava"></span>`}
+    <div>
+      <div class="name">${esc(pf.personaname || "Игрок")}</div>
+      <div class="rank">${esc(rank)}</div>
+      ${p && p.leaderboard_rank ? `<div class="mute">место в топе: ${esc(p.leaderboard_rank)}</div>` : ""}
+    </div>
+  </div>
+
+  <section>
+    <h2>Винрейт</h2>
+    <div class="wr">
+      <div class="wr-row">
+        <div><b>Общий винрейт</b><div class="mute">${wl ? `${wl.win} побед, ${wl.lose} поражений` : ""}</div></div>
+        <div class="num ${cls(all)}">${fp(all)}</div>
+      </div>
+      <div class="bar"><i style="width:${all || 0}%"></i></div>
+    </div>
+    <div class="wr">
+      <div class="wr-row">
+        <div><b>Последние ${sl.length} игр</b><div class="mute">${w} побед, ${l} поражений</div></div>
+        <div class="num ${cls(rec)}">${fp(rec)}</div>
+      </div>
+      <div class="bar"><i style="width:${rec || 0}%"></i></div>
+    </div>
+    ${sl.length ? `<div class="form" title="новые слева">${sl.map(m => `<i class="${m.won ? "w" : "l"}"></i>`).join("")}</div><div class="mute" style="margin-top:4px">слева самые новые игры</div>` : ""}
+  </section>
+
+  <section>
+    <h2>Любимые герои</h2>
+    ${top5.length ? top5.map(h => {
+      const hh = hero(h.hero_id), wr = pct(h.win, h.games - h.win);
+      return `<div class="item">${pic(hh)}
+        <div class="grow"><b>${esc(hh.name)}</b><div class="mute">${h.games} игр</div>
+        <div class="bar ${wr >= 50 ? "" : "l"}"><i style="width:${wr || 0}%"></i></div></div>
+        <div class="hr"><div class="num ${cls(wr)}">${fp(wr)}</div></div></div>`;
+    }).join("") : `<div class="mute">Данных по героям пока нет</div>`}
+  </section>
+
+  <section>
+    <h2>История матчей</h2>
+    ${sl.length ? sl.map(m => {
+      const hh = hero(m.hero_id);
+      const id = m.match_id, op = !!S.open[id];
+      return `<div class="mt ${m.won ? "w" : "l"}">
+        <a class="item" href="https://www.opendota.com/matches/${esc(id)}" target="_blank" rel="noopener">
+        ${pic(hh)}
+        <div class="grow"><div class="hl"><b>${esc(hh.name)}</b><span class="sep">|</span><span class="res ${m.won ? "win" : "loss"}">${m.won ? "Победа" : "Поражение"}</span></div>
+        <div class="kda">${m.kills}/<u>${m.deaths}</u>/${m.assists}<span class="dot">•</span><span class="dur">${dur(m.duration || 0)}</span></div></div></a>
+        <button class="more" id="b${id}" onclick="tg(${id})" aria-label="Подробнее" aria-expanded="${op}">${op ? "▴" : "▾"}</button>
+        <div class="det ${op ? "open" : ""}" id="d${id}">${op ? detHTML(m) : ""}</div></div>`;
+    }).join("") : `<div class="mute">Матчей не нашлось. Проверь, что в настройках Dota 2 включена «Публичная история матчей».</div>`}
+  </section>
+
+  <section class="foot">
+    <span class="mute">Данные OpenDota, обновлено в ${new Date(S.at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</span>
+    <button onclick="load()">Обновить</button>
+  </section>`;
+}
+
+const LANE = { 1: "лёгкая линия", 2: "центр", 3: "сложная линия", 4: "лес" };
+
+function detHTML(m) {
+  const d = S.det[m.match_id];
+  const diff = m.kills - m.deaths;
+  const kd = m.deaths ? (m.kills / m.deaths).toFixed(2) : String(m.kills);
+  const cell = (l, v, sub, c) => `<div><div class="mute">${l}</div><div class="num ${c || ""}">${v}</div>${sub ? `<div class="mute">${sub}</div>` : ""}</div>`;
+  let h = cell("К/Д", kd, `${diff > 0 ? "+" : ""}${diff}, ${diff > 0 ? "в плюсе" : diff < 0 ? "в минусе" : "ровно"}`, diff > 0 ? "win" : diff < 0 ? "loss" : "");
+  if (d === "load") h += `<div class="mute" style="grid-column:1/-1;align-self:center">Загружаю подробности…</div>`;
+  else if (d === "err") h += `<div class="mute" style="grid-column:1/-1;align-self:center">Не получилось загрузить, сверни и открой ещё раз</div>`;
+  else if (d) {
+    const nw = d.net_worth != null ? d.net_worth : d.total_gold;
+    const le = d.lane_efficiency_pct != null ? d.lane_efficiency_pct : (d.lane_efficiency != null ? d.lane_efficiency * 100 : null);
+    const lane = d.is_roaming ? "роум" : (LANE[d.lane_role] || "");
+    h += cell("Нетворс", nw != null ? Number(nw).toLocaleString("ru-RU") : "—");
+    h += cell("GPM", d.gold_per_min != null ? d.gold_per_min : "—");
+    h += cell("XPM", d.xp_per_min != null ? d.xp_per_min : "—");
+    h += cell("Успех на линии", le != null ? Math.round(le) + "%" : "—", le != null ? lane : "");
+    if (le == null) h += `<div class="mute" style="grid-column:1/-1">По линии данных нет: матч не разобран на OpenDota</div>`;
+  }
+  return `<div class="dg">${h}</div>`;
+}
+
+function upd(id) {
+  const m = S.mt.find(x => x.match_id === id), el = $("#d" + id), b = $("#b" + id);
+  if (!m || !el) return;
+  el.classList.toggle("open", !!S.open[id]);
+  el.innerHTML = S.open[id] ? detHTML(m) : "";
+  b.textContent = S.open[id] ? "▴" : "▾";
+  b.setAttribute("aria-expanded", !!S.open[id]);
+}
+
+async function tg(id) {
+  S.open[id] = !S.open[id];
+  const m = S.mt.find(x => x.match_id === id);
+  if (S.open[id] && m && (!S.det[id] || S.det[id] === "err")) {
+    S.det[id] = "load"; upd(id);
+    try {
+      const d = await get("/matches/" + id);
+      S.det[id] = (d.players || []).find(x => x.player_slot === m.player_slot) || "err";
+    } catch (e) { S.det[id] = "err"; }
+  }
+  upd(id);
+}
+
+load();
+</script>
+</body>
+</html>
