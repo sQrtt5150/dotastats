@@ -44,10 +44,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .mt .item{align-items:center;padding:7px 1px}
 .mt .hi{width:89px;height:50px}
 .mt .grow{display:flex;flex-direction:column;justify-content:center;gap:2px}
-.mt .hl{height:22px;line-height:22px}
-.mt .kda{line-height:26px}
-.mt .res{width:auto;text-align:left}
-.mt .kda{text-align:left}
+.mt .hl{display:flex;align-items:center;gap:6px;height:22px;line-height:22px;min-width:0;overflow:hidden}
+.mt .grow b{flex:1 1 0;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt .sep,.mt .dot{color:var(--mute);flex:none;margin:0 2px}
+.mt .res{width:auto;text-align:left;flex:none}
+.mt .kda{line-height:26px;text-align:left}
 .mt-role{display:flex;justify-content:center;align-items:center;min-height:22px;padding-top:1px}.mt-role:empty{display:none}
 .role-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--text);font-size:11px;font-weight:600;letter-spacing:.04em}
 .role-pill .role-dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
@@ -95,8 +96,6 @@ const ID = new URLSearchParams(location.search).get("id") || "1856946618";
 const MEDALS = ["", "Herald", "Guardian", "Crusader", "Archon", "Legend", "Ancient", "Divine", "Immortal"];
 const S = { open: {}, det: {}, n: 25, p: null, wl: null, mt: [], hs: [], H: {}, at: 0 };
 
-// The Android host injects the active Telegram/ExteraGram palette here.
-// The fallback palette above keeps the page usable in a normal browser.
 window.applyTelegramTheme = function (theme) {
   if (!theme || typeof theme !== "object") return;
   const vars = {
@@ -137,7 +136,7 @@ function initReveal(root = document) {
   const nodes = root.querySelectorAll(".reveal:not([data-reveal])");
   nodes.forEach(node => {
     node.setAttribute("data-reveal", "1");
-    node.classList.add("is-visible"); // сразу показываем — Telegram WebView часто ломает IntersectionObserver
+    node.classList.add("is-visible");
   });
 }
 
@@ -260,8 +259,6 @@ function laneAssessment(d) {
   if (value == null && d.lane_efficiency != null) value = Number(d.lane_efficiency) * 100;
   if (value == null || !Number.isFinite(Number(value))) return null;
   value = Number(value);
-  // OpenDota's lane efficiency is the share of lane resources collected by around 10 minutes,
-  // not a direct win/draw/loss result against the opposing laner.
   if (value >= 80) return { label: "Выиграна", cls: "win", note: "Высокая эффективность фарма" };
   if (value >= 65) return { label: "Ровная", cls: "", note: "Средняя эффективность фарма" };
   return { label: "Проиграна", cls: "loss", note: "Низкая эффективность фарма" };
