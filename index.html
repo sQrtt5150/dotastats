@@ -7,13 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#101820;--panel:#18232f;--line:#26364a;--text:#e8edf3;--mute:#8497ab;--win:#4cc9a0;--loss:#e5546a;--gold:#d9ae55;color-scheme:dark}
+:root{--bg:#101820;--panel:#18232f;--soft:#18232f;--line:#26364a;--text:#e8edf3;--mute:#8497ab;--accent:#4da6ff;--win:#4cc9a0;--loss:#e5546a;--gold:#d9ae55;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
-body{background:radial-gradient(900px 520px at 50% -8%,#1f3a52 0,transparent 65%) no-repeat,var(--bg);color:var(--text);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
 #app{max-width:720px;margin:0 auto}
 h2,.num{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 h2{font-size:22px;font-weight:600;margin-bottom:12px}
-.top,section{background:rgba(24,35,47,.6);border:1px solid rgba(132,151,171,.2);border-radius:12px;padding:16px;margin-bottom:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.top,section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mute{color:var(--mute);font-size:13px}
 .win{color:var(--win)}.loss{color:var(--loss)}
 .top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 16px}
@@ -28,7 +28,7 @@ h2{font-size:22px;font-weight:600;margin-bottom:12px}
 .bar i{display:block;height:100%;background:var(--win)}
 .bar.l i{background:var(--loss)}
 button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 16px;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .form{display:flex;gap:3px;margin-top:12px}
 .form i{flex:1;height:8px;border-radius:2px}
 .form i.w{background:var(--win)}.form i.l{background:var(--loss)}
@@ -50,7 +50,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .mt .kda{line-height:26px}
 .mt .res{width:auto;text-align:left}
 .mt .kda{text-align:left}
-.more{display:block;width:100%;margin:2px 0 10px;padding:6px 0;background:rgba(132,151,171,.1);border:0;border-radius:8px;color:var(--mute);font-size:14px;line-height:1}
+.more{display:block;width:100%;margin:2px 0 10px;padding:6px 0;background:var(--soft);border:0;border-radius:8px;color:var(--mute);font-size:14px;line-height:1}
 .det{display:none;padding:0 0 12px}.det.open{display:block}
 .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px}
 .dg .num{font-size:26px}
@@ -74,6 +74,30 @@ const IMG = "https://cdn.cloudflare.steamstatic.com";
 const ID = new URLSearchParams(location.search).get("id") || "1856946618";
 const MEDALS = ["", "Herald", "Guardian", "Crusader", "Archon", "Legend", "Ancient", "Divine", "Immortal"];
 const S = { open: {}, det: {}, n: 25, p: null, wl: null, mt: [], hs: [], H: {}, at: 0 };
+
+// The Android host injects the active Telegram/ExteraGram palette here.
+// The fallback palette above keeps the page usable in a normal browser.
+window.applyTelegramTheme = function (theme) {
+  if (!theme || typeof theme !== "object") return;
+  const vars = {
+    bg: "--bg",
+    panel: "--panel",
+    soft: "--soft",
+    line: "--line",
+    text: "--text",
+    mute: "--mute",
+    accent: "--accent"
+  };
+  for (const [key, cssVar] of Object.entries(vars)) {
+    const value = theme[key];
+    if (typeof value === "string" && /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(value)) {
+      document.documentElement.style.setProperty(cssVar, value);
+    }
+  }
+  if (typeof theme.dark === "boolean") {
+    document.documentElement.style.colorScheme = theme.dark ? "dark" : "light";
+  }
+};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
