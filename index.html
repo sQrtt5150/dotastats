@@ -79,7 +79,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .hr .num{font-size:24px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .msg{padding:40px 0;text-align:center;color:var(--mute)}
-.reveal{opacity:0;transform:translateY(9px);filter:blur(1.5px);transition:opacity .42s ease,transform .48s cubic-bezier(.2,.7,.2,1),filter .42s ease}
+.reveal{opacity:1;transform:none;filter:none;transition:opacity .42s ease,transform .48s cubic-bezier(.2,.7,.2,1),filter .42s ease}
 .reveal.is-visible{opacity:1;transform:translateY(0);filter:blur(0)}
 @media (max-width:420px){body{padding-left:10px;padding-right:10px}.top,section{border-radius:16px;padding:14px}.name{font-size:38px}.mt{padding-left:8px;padding-right:8px}.mt .hi{width:76px;height:44px}.mt .kda{font-size:19px}.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none;filter:none}}
@@ -132,19 +132,15 @@ const ago = ts => {
   if (s < 86400) return Math.floor(s / 3600) + " ч назад";
   return Math.floor(s / 86400) + " дн назад";
 };
-const revealObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    entry.target.classList.toggle("is-visible", entry.isIntersecting);
-  }
-}, { threshold: 0.08, rootMargin: "0px 0px -18px 0px" }) : null;
+
 function initReveal(root = document) {
   const nodes = root.querySelectorAll(".reveal:not([data-reveal])");
   nodes.forEach(node => {
     node.setAttribute("data-reveal", "1");
-    if (revealObserver) revealObserver.observe(node);
-    else node.classList.add("is-visible");
+    node.classList.add("is-visible"); // сразу показываем — Telegram WebView часто ломает IntersectionObserver
   });
 }
+
 const hero = id => S.H[id] || { name: "Герой #" + id, img: "" };
 const pic = h => h.img ? `<img class="hi" src="${esc(h.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="hi"></span>`;
 
