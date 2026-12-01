@@ -9,80 +9,61 @@
 <style>
 :root{--bg:#101820;--panel:#18232f;--soft:#18232f;--line:#26364a;--text:#e8edf3;--mute:#8497ab;--accent:#4da6ff;--win:#4cc9a0;--loss:#e5546a;--gold:#d9ae55;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--text);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
 #app{max-width:720px;margin:0 auto}
-h2,.num,.name,.rank,.kda{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
-h2{font-size:22px;font-weight:600;margin-bottom:12px;letter-spacing:.01em}
-.top,section{position:relative;isolation:isolate;overflow:hidden;background:color-mix(in srgb,var(--panel) 86%,transparent);border:1px solid color-mix(in srgb,var(--line) 78%,transparent);border-radius:18px;padding:16px;margin-bottom:12px;-webkit-backdrop-filter:blur(16px) saturate(1.18);backdrop-filter:blur(16px) saturate(1.18);box-shadow:0 7px 22px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.045)}
-.top::before,section::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 42%);z-index:-1}
+h2,.num{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+h2{font-size:22px;font-weight:600;margin-bottom:12px}
+.top,section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mute{color:var(--mute);font-size:13px}
 .win{color:var(--win)}.loss{color:var(--loss)}
-.top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 16px}
-.ava{width:96px;height:96px;border-radius:50%;background:var(--line);object-fit:cover;flex:none;border:2px solid color-mix(in srgb,var(--text) 12%,transparent);box-shadow:0 5px 18px rgba(0,0,0,.18)}
-.name{font-size:42px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
-.rank-line{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:3px}
-.rank{font-size:22px;font-weight:600;line-height:1.2;color:var(--gold)}
-.rank-icon{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.24))}
+.top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 16px}
+.ava{width:96px;height:96px;border-radius:50%;background:var(--line);object-fit:cover;flex:none}
+.name{font-family:"Barlow Condensed",sans-serif;font-size:42px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.rank{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:600;line-height:1.2;color:var(--gold);margin-top:2px}
 .wr+.wr{margin-top:18px}
 .wr-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .wr-row b{font-weight:600;font-size:16px}
-.num{font-size:42px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-.bar{height:5px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:var(--win);border-radius:inherit}
+.num{font-size:42px;font-weight:700;line-height:1.05}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--win)}
 .bar.l i{background:var(--loss)}
-button{font:inherit;color:var(--text);background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:12px;padding:7px 16px;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
-button:active{transform:scale(.97)}button:hover{background:color-mix(in srgb,var(--panel) 72%,var(--accent) 8%);border-color:color-mix(in srgb,var(--line) 60%,var(--accent))}
-button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 16px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .form{display:flex;gap:3px;margin-top:12px}
-.form i{flex:1;height:8px;border-radius:4px}
+.form i{flex:1;height:8px;border-radius:2px}
 .form i.w{background:var(--win)}.form i.l{background:var(--loss)}
-.item{display:flex;align-items:center;gap:12px;padding:10px 0;color:inherit;text-decoration:none}
-.item+.item{border-top:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
-.mt{position:relative;margin:0 0 9px;padding:7px 10px 5px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-left:3px solid;border-radius:15px;background:color-mix(in srgb,var(--soft) 64%,transparent);overflow:hidden;transition:background .22s ease,border-color .22s ease,transform .22s ease}
-.mt.w{border-left-color:var(--win)}.mt.l{border-left-color:var(--loss)}
-.mt .item{align-items:center;padding:7px 1px}
+.item{display:flex;align-items:center;gap:12px;padding:9px 0;color:inherit;text-decoration:none}
+.item+.item{border-top:1px solid var(--line)}
+.mt{border-left:3px solid;padding-left:10px}
+.mt.w{border-color:var(--win)}.mt.l{border-color:var(--loss)}
+.mt+.mt{border-top:1px solid var(--line)}
+.mt .item{align-items:center}
+.hl{display:flex;align-items:baseline;gap:8px;min-width:0}
+.hl b{display:block;min-width:0}
+.hl .sep{color:var(--mute)}
+.hl .res{flex:none}
+.dot{color:var(--mute);margin:0 8px}
+.dur{color:var(--mute);font-weight:500}
 .mt .hi{width:89px;height:50px}
 .mt .grow{display:flex;flex-direction:column;justify-content:center;gap:2px}
 .mt .hl{height:22px;line-height:22px}
 .mt .kda{line-height:26px}
 .mt .res{width:auto;text-align:left}
 .mt .kda{text-align:left}
-.mt-role{display:flex;justify-content:center;align-items:center;min-height:22px;padding-top:1px}.mt-role:empty{display:none}
-.role-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--text);font-size:11px;font-weight:600;letter-spacing:.04em}
-.role-pill .role-dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
-.more{display:block;width:100%;margin:2px 0 0;padding:7px 0;background:transparent;border:0;border-radius:9px;color:var(--mute);font-size:14px;line-height:1}
-.more:hover{background:color-mix(in srgb,var(--panel) 75%,transparent);border-color:transparent}
-.det{display:grid;grid-template-rows:0fr;opacity:0;padding:0;transition:grid-template-rows .34s cubic-bezier(.2,.7,.2,1),opacity .26s ease,padding .34s ease}
-.det.open{grid-template-rows:1fr;opacity:1;padding:5px 0 10px}
-.det-inner{min-height:0;overflow:hidden;transform:translateY(-5px);transition:transform .34s cubic-bezier(.2,.7,.2,1)}
-.det.open .det-inner{transform:translateY(0)}
-.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:13px 10px;padding:5px 2px 12px}
+.more{display:block;width:100%;margin:2px 0 10px;padding:6px 0;background:var(--soft);border:0;border-radius:8px;color:var(--mute);font-size:14px;line-height:1}
+.det{display:none;padding:0 0 12px}.det.open{display:block}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px}
 .dg .num{font-size:26px}
-.stat-label{font-size:12px;color:var(--mute);margin-bottom:2px}
-.lane-card{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:13px;background:color-mix(in srgb,var(--panel) 82%,transparent);border:1px solid color-mix(in srgb,var(--line) 58%,transparent)}
-.lane-card strong{font-size:14px;font-weight:600}
-.lane-state{font-size:13px;font-weight:600;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--mute) 13%,transparent)}
-.lane-state.win{color:var(--win);background:color-mix(in srgb,var(--win) 12%,transparent)}.lane-state.loss{color:var(--loss);background:color-mix(in srgb,var(--loss) 12%,transparent)}
-.buy-title{font-size:13px;font-weight:600;margin:4px 0 7px}
-.buy-list{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 9px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-overflow-scrolling:touch}
-.buy-item{position:relative;display:flex;flex:0 0 54px;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.buy-item img{width:48px;height:36px;border-radius:7px;object-fit:cover;background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 2px 7px rgba(0,0,0,.16)}
-.buy-item time{font-size:10px;color:var(--mute);font-variant-numeric:tabular-nums}
-.buy-num{position:absolute;top:-5px;left:-3px;display:grid;place-items:center;min-width:16px;height:16px;padding:0 3px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:9px;font-weight:700;color:var(--text)}
-.hi{width:58px;height:33px;border-radius:7px;object-fit:cover;background:var(--panel);flex:none}
+.hi{width:58px;height:33px;border-radius:4px;object-fit:cover;background:var(--panel);flex:none}
 .grow{flex:1;min-width:0}
 .grow b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kda{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.kda{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.kda u{text-decoration:none;color:var(--loss)}
 .res{width:78px;text-align:right;font-weight:600}
 .hr{text-align:right;min-width:70px}
 .hr .num{font-size:24px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .msg{padding:40px 0;text-align:center;color:var(--mute)}
-.reveal{opacity:1;transform:none;filter:none;transition:opacity .42s ease,transform .48s cubic-bezier(.2,.7,.2,1),filter .42s ease}
-.reveal.is-visible{opacity:1;transform:translateY(0);filter:blur(0)}
-@media (max-width:420px){body{padding-left:10px;padding-right:10px}.top,section{border-radius:16px;padding:14px}.name{font-size:38px}.mt{padding-left:8px;padding-right:8px}.mt .hi{width:76px;height:44px}.mt .kda{font-size:19px}.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none;filter:none}}
 </style>
 </head>
 <body>
@@ -90,7 +71,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 <script>
 const API = "https://api.opendota.com/api";
 const IMG = "https://cdn.cloudflare.steamstatic.com";
-const ITEM_IMG = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/";
 const ID = new URLSearchParams(location.search).get("id") || "1856946618";
 const MEDALS = ["", "Herald", "Guardian", "Crusader", "Archon", "Legend", "Ancient", "Divine", "Immortal"];
 const S = { open: {}, det: {}, n: 25, p: null, wl: null, mt: [], hs: [], H: {}, at: 0 };
@@ -132,15 +112,6 @@ const ago = ts => {
   if (s < 86400) return Math.floor(s / 3600) + " ч назад";
   return Math.floor(s / 86400) + " дн назад";
 };
-
-function initReveal(root = document) {
-  const nodes = root.querySelectorAll(".reveal:not([data-reveal])");
-  nodes.forEach(node => {
-    node.setAttribute("data-reveal", "1");
-    node.classList.add("is-visible"); // сразу показываем — Telegram WebView часто ломает IntersectionObserver
-  });
-}
-
 const hero = id => S.H[id] || { name: "Герой #" + id, img: "" };
 const pic = h => h.img ? `<img class="hi" src="${esc(h.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="hi"></span>`;
 
@@ -179,16 +150,16 @@ function render() {
   const top5 = hs.filter(h => h.games > 0).sort((a, b) => b.games - a.games).slice(0, 5);
 
   $("#app").innerHTML = `
-  <div class="top reveal">
+  <div class="top">
     ${pf.avatarfull ? `<img class="ava" src="${esc(pf.avatarfull)}" alt="">` : `<span class="ava"></span>`}
     <div>
       <div class="name">${esc(pf.personaname || "Игрок")}</div>
-      <div class="rank-line">${med ? `<img class="rank-icon" src="https://www.opendota.com/assets/images/dota2/rank_icons/rank_icon_${med}.png" alt="" onerror="this.style.display='none'">` : ""}<div class="rank">${esc(rank)}</div></div>
+      <div class="rank">${esc(rank)}</div>
       ${p && p.leaderboard_rank ? `<div class="mute">место в топе: ${esc(p.leaderboard_rank)}</div>` : ""}
     </div>
   </div>
 
-  <section class="reveal">
+  <section>
     <h2>Винрейт</h2>
     <div class="wr">
       <div class="wr-row">
@@ -207,7 +178,7 @@ function render() {
     ${sl.length ? `<div class="form" title="новые слева">${sl.map(m => `<i class="${m.won ? "w" : "l"}"></i>`).join("")}</div><div class="mute" style="margin-top:4px">слева самые новые игры</div>` : ""}
   </section>
 
-  <section class="reveal">
+  <section>
     <h2>Любимые герои</h2>
     ${top5.length ? top5.map(h => {
       const hh = hero(h.hero_id), wr = pct(h.win, h.games - h.win);
@@ -218,87 +189,46 @@ function render() {
     }).join("") : `<div class="mute">Данных по героям пока нет</div>`}
   </section>
 
-  <section class="reveal">
+  <section>
     <h2>История матчей</h2>
     ${sl.length ? sl.map(m => {
       const hh = hero(m.hero_id);
       const id = m.match_id, op = !!S.open[id];
-      return `<div class="mt reveal ${m.won ? "w" : "l"}">
-        <div class="mt-role" id="r${id}">${positionBadge(m)}</div>
+      return `<div class="mt ${m.won ? "w" : "l"}">
         <a class="item" href="https://www.opendota.com/matches/${esc(id)}" target="_blank" rel="noopener">
         ${pic(hh)}
         <div class="grow"><div class="hl"><b>${esc(hh.name)}</b><span class="sep">|</span><span class="res ${m.won ? "win" : "loss"}">${m.won ? "Победа" : "Поражение"}</span></div>
-        <div class="kda">${m.kills}/${m.deaths}/${m.assists}<span class="dot">•</span><span class="dur">${dur(m.duration || 0)}</span></div></div></a>
+        <div class="kda">${m.kills}/<u>${m.deaths}</u>/${m.assists}<span class="dot">•</span><span class="dur">${dur(m.duration || 0)}</span></div></div></a>
         <button class="more" id="b${id}" onclick="tg(${id})" aria-label="Подробнее" aria-expanded="${op}">${op ? "▴" : "▾"}</button>
-        <div class="det ${op ? "open" : ""}" id="d${id}">${op ? `<div class="det-inner">${detHTML(m)}</div>` : ""}</div></div>`;
+        <div class="det ${op ? "open" : ""}" id="d${id}">${op ? detHTML(m) : ""}</div></div>`;
     }).join("") : `<div class="mute">Матчей не нашлось. Проверь, что в настройках Dota 2 включена «Публичная история матчей».</div>`}
   </section>
 
-  <section class="foot reveal">
+  <section class="foot">
     <span class="mute">Данные OpenDota, обновлено в ${new Date(S.at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</span>
     <button onclick="load()">Обновить</button>
   </section>`;
-  initReveal();
 }
 
 const LANE = { 1: "лёгкая линия", 2: "центр", 3: "сложная линия", 4: "лес" };
-const POSITION = { 1: "Керри", 2: "Мид", 3: "Оффлейн", 4: "Саппорт", 5: "Фулл-саппорт" };
-const fmtNum = v => v == null || !Number.isFinite(Number(v)) ? "—" : Math.round(Number(v)).toLocaleString("ru-RU");
-const fmtGameTime = seconds => {
-  const n = Math.round(Number(seconds) || 0), sign = n < 0 ? "−" : "";
-  return sign + Math.floor(Math.abs(n) / 60) + ":" + String(Math.abs(n) % 60).padStart(2, "0");
-};
-function positionBadge(m, details) {
-  const d = details && typeof details === "object" ? details : null;
-  const pos = Number((d && d.position_est) ?? m.position_est);
-  return Number.isInteger(pos) && pos >= 1 && pos <= 5
-    ? `<span class="role-pill"><i class="role-dot"></i>ПОЗИЦИЯ ${pos} · ${POSITION[pos]}</span>`
-    : "";
-}
-function laneAssessment(d) {
-  let value = d.lane_efficiency_pct;
-  if (value == null && d.lane_efficiency != null) value = Number(d.lane_efficiency) * 100;
-  if (value == null || !Number.isFinite(Number(value))) return null;
-  value = Number(value);
-  // OpenDota's lane efficiency is the share of lane resources collected by around 10 minutes,
-  // not a direct win/draw/loss result against the opposing laner.
-  if (value >= 80) return { label: "Выиграна", cls: "win", note: "Высокая эффективность фарма" };
-  if (value >= 65) return { label: "Ровная", cls: "", note: "Средняя эффективность фарма" };
-  return { label: "Проиграна", cls: "loss", note: "Низкая эффективность фарма" };
-}
-function purchasesHTML(d) {
-  const log = Array.isArray(d.purchase_log) ? [...d.purchase_log].filter(x => x && typeof x.key === "string" && /^[a-z0-9_]+$/i.test(x.key)).sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0)) : [];
-  if (log.length) {
-    return `<div class="buy-title">Покупки по порядку</div><div class="buy-list">${log.map((item, i) => {
-      const name = item.key.replace(/_/g, " ");
-      return `<div class="buy-item" title="${esc(name)} · ${fmtGameTime(item.time)}"><span class="buy-num">${i + 1}</span><img src="${ITEM_IMG}${encodeURIComponent(item.key)}.png" alt="${esc(name)}" loading="lazy" onerror="this.style.opacity='.18'"><time>${fmtGameTime(item.time)}</time></div>`;
-    }).join("")}</div><div class="mute">Время покупки указано от начала матча</div>`;
-  }
-  const inventory = [0,1,2,3,4,5].map(i => d[`item_${i}`]).concat([d.item_neutral]).filter(v => typeof v === "string" && /^[a-z0-9_]+$/i.test(v) && v !== "empty");
-  if (!inventory.length) return `<div class="mute">История покупок недоступна: матч ещё не разобран OpenDota</div>`;
-  return `<div class="buy-title">Предметы к концу матча</div><div class="buy-list">${inventory.map((key, i) => `<div class="buy-item" title="${esc(key.replace(/_/g, " "))}"><span class="buy-num">${i + 1}</span><img src="${ITEM_IMG}${encodeURIComponent(key)}.png" alt="${esc(key)}" loading="lazy" onerror="this.style.opacity='.18'"></div>`).join("")}</div><div class="mute">Порядок покупок для этого матча не сохранился</div>`;
-}
+
 function detHTML(m) {
   const d = S.det[m.match_id];
   const diff = m.kills - m.deaths;
   const kd = m.deaths ? (m.kills / m.deaths).toFixed(2) : String(m.kills);
-  const cell = (l, v, sub, c) => `<div><div class="stat-label">${l}</div><div class="num ${c || ""}">${v}</div>${sub ? `<div class="mute">${sub}</div>` : ""}</div>`;
+  const cell = (l, v, sub, c) => `<div><div class="mute">${l}</div><div class="num ${c || ""}">${v}</div>${sub ? `<div class="mute">${sub}</div>` : ""}</div>`;
   let h = cell("К/Д", kd, `${diff > 0 ? "+" : ""}${diff}, ${diff > 0 ? "в плюсе" : diff < 0 ? "в минусе" : "ровно"}`, diff > 0 ? "win" : diff < 0 ? "loss" : "");
   if (d === "load") h += `<div class="mute" style="grid-column:1/-1;align-self:center">Загружаю подробности…</div>`;
   else if (d === "err") h += `<div class="mute" style="grid-column:1/-1;align-self:center">Не получилось загрузить, сверни и открой ещё раз</div>`;
-  else if (d && typeof d === "object") {
+  else if (d) {
     const nw = d.net_worth != null ? d.net_worth : d.total_gold;
+    const le = d.lane_efficiency_pct != null ? d.lane_efficiency_pct : (d.lane_efficiency != null ? d.lane_efficiency * 100 : null);
     const lane = d.is_roaming ? "роум" : (LANE[d.lane_role] || "");
-    const assessment = laneAssessment(d);
-    h += cell("Нетворс", nw != null ? fmtNum(nw) : "—");
-    h += cell("GPM", d.gold_per_min != null ? fmtNum(d.gold_per_min) : "—");
-    h += cell("XPM", d.xp_per_min != null ? fmtNum(d.xp_per_min) : "—");
-    h += cell("Урон героям", d.hero_damage != null ? fmtNum(d.hero_damage) : "—");
-    h += cell("Урон строениям", d.tower_damage != null ? fmtNum(d.tower_damage) : "—");
-    h += cell("Лечение", d.hero_healing != null ? fmtNum(d.hero_healing) : "—");
-    h += `<div class="lane-card" title="Оценка приблизительная: OpenDota показывает долю ресурсов линии, полученных игроком примерно к 10-й минуте, а не прямое сравнение с соперником."><div><strong>Оценка линии</strong><div class="mute">${lane ? esc(lane) + " · " : ""}${assessment ? assessment.note : "Данных по линии нет"}</div></div>${assessment ? `<span class="lane-state ${assessment.cls}">${assessment.label}</span>` : `<span class="lane-state">Нет данных</span>`}</div>`;
-    h += `<div style="grid-column:1/-1">${purchasesHTML(d)}</div>`;
-    if (assessment == null && !d.purchase_log) h += `<div class="mute" style="grid-column:1/-1">По линии и покупкам данных нет: матч мог ещё не пройти разбор OpenDota</div>`;
+    h += cell("Нетворс", nw != null ? Number(nw).toLocaleString("ru-RU") : "—");
+    h += cell("GPM", d.gold_per_min != null ? d.gold_per_min : "—");
+    h += cell("XPM", d.xp_per_min != null ? d.xp_per_min : "—");
+    h += cell("Успех на линии", le != null ? Math.round(le) + "%" : "—", le != null ? lane : "");
+    if (le == null) h += `<div class="mute" style="grid-column:1/-1">По линии данных нет: матч не разобран на OpenDota</div>`;
   }
   return `<div class="dg">${h}</div>`;
 }
@@ -306,14 +236,10 @@ function detHTML(m) {
 function upd(id) {
   const m = S.mt.find(x => x.match_id === id), el = $("#d" + id), b = $("#b" + id);
   if (!m || !el) return;
-  if (S.open[id]) el.innerHTML = `<div class="det-inner">${detHTML(m)}</div>`;
   el.classList.toggle("open", !!S.open[id]);
-  const role = $("#r" + id);
-  if (role) role.innerHTML = positionBadge(m, S.det[id]);
-  if (b) {
-    b.textContent = S.open[id] ? "▴" : "▾";
-    b.setAttribute("aria-expanded", !!S.open[id]);
-  }
+  el.innerHTML = S.open[id] ? detHTML(m) : "";
+  b.textContent = S.open[id] ? "▴" : "▾";
+  b.setAttribute("aria-expanded", !!S.open[id]);
 }
 
 async function tg(id) {
