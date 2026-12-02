@@ -12,14 +12,14 @@
 body{background:var(--bg);color:var(--text);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
 #app{max-width:720px;margin:0 auto}
 h2,.num{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
-h2{font-size:22px;font-weight:600;margin-bottom:12px}
+h2{font-size:22px;font-weight:600;margin-bottom:12px;text-align:center}
 .top,section{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 45%,transparent);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mute{color:var(--mute);font-size:13px}
 .win{color:var(--win)}.loss{color:var(--loss)}
 .top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 16px}
 .ava{width:96px;height:96px;border-radius:50%;background:var(--line);object-fit:cover;flex:none}
 .name{font-family:"Barlow Condensed",sans-serif;font-size:42px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
-.rank{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:600;line-height:1.2;color:var(--gold);margin-top:2px}
+.rank{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:600;line-height:1.2;color:var(--gold);margin-top:2px;display:flex;align-items:center;justify-content:center;gap:6px}
 .wr+.wr{margin-top:18px}
 .wr-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .wr-row b{font-weight:600;font-size:16px}
@@ -34,9 +34,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .form i.w{background:var(--win)}.form i.l{background:var(--loss)}
 .item{display:flex;align-items:center;gap:12px;padding:9px 0;color:inherit;text-decoration:none}
 .item+.item{border-top:1px solid var(--line)}
-.mt{border-left:3px solid;padding-left:10px}
-.mt.w{border-color:var(--win)}.mt.l{border-color:var(--loss)}
-.mt+.mt{border-top:1px solid var(--line)}
+.mt{background:color-mix(in srgb,var(--text) 4%,transparent);border-radius:16px;padding:4px 12px;margin-bottom:10px}
+.mt.w{box-shadow:inset 3px 0 0 var(--win)}.mt.l{box-shadow:inset 3px 0 0 var(--loss)}
+.mt:last-child{margin-bottom:0}
 .mt .item{align-items:center}
 .hl{display:flex;align-items:baseline;gap:8px;min-width:0}
 .hl b{display:block;min-width:0}
@@ -44,14 +44,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .hl .res{flex:none}
 .dot{color:var(--mute);margin:0 8px}
 .dur{color:var(--mute);font-weight:500}
-.mt .hi{width:89px;height:50px}
+.mt .hi{width:72px;height:41px}
 .mt .grow{display:flex;flex-direction:column;justify-content:center;gap:2px}
 .mt .hl{height:22px;line-height:22px}
 .mt .kda{line-height:26px}
 .mt .res{width:auto;text-align:left}
 .mt .kda{text-align:left}
 .more{display:block;width:100%;margin:2px 0 10px;padding:6px 0;background:var(--soft);border:0;border-radius:14px;color:var(--mute);font-size:14px;line-height:1}
-.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;text-align:center}
 .dg .num{font-size:26px}
 .hi{width:58px;height:33px;border-radius:8px;object-fit:cover;background:var(--panel);flex:none}
 .grow{flex:1;min-width:0}
@@ -70,13 +70,17 @@ html{scroll-behavior:smooth}
 .det.open{grid-template-rows:1fr}
 .dw{overflow:hidden;min-height:0}
 .di{padding-bottom:12px}
-.medal{position:relative;width:84px;height:84px;margin:4px auto 2px}
+.medal{position:relative;width:34px;height:34px;flex:none}
 .medal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.pos{display:flex;flex-direction:column;align-items:center;margin-bottom:12px;line-height:1.1}
-.pos .num{font-size:30px}
-.its{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.its{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.ig{display:grid;grid-template-columns:repeat(3,46px);gap:5px}
 .it{width:46px;height:34px;border-radius:8px;object-fit:cover;background:var(--soft)}
-.it.bp{opacity:.55}.it.nu{width:34px;border-radius:50%}
+.it.em{display:block;background:color-mix(in srgb,var(--text) 6%,transparent)}
+.it.bp{opacity:.55}.it.nu{width:38px;height:38px;border-radius:50%}
+.kda .sep{color:var(--mute);margin:0 6px}
+.mt .item{gap:10px}
+.mt .kda{white-space:nowrap;font-size:clamp(14px,4.4vw,20px)}
+.mt .res{font-size:.9em}.hl .dot{margin:0}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.det{transition:none}}
 </style>
 </head>
@@ -170,8 +174,7 @@ function render() {
     ${pf.avatarfull ? `<img class="ava" src="${esc(pf.avatarfull)}" alt="">` : `<span class="ava"></span>`}
     <div>
       <div class="name">${esc(pf.personaname || "Игрок")}</div>
-      ${medal}
-      <div class="rank">${esc(rank)}</div>
+      <div class="rank">${esc(rank)}${medal}</div>
       ${p && p.leaderboard_rank ? `<div class="mute">место в топе: ${esc(p.leaderboard_rank)}</div>` : ""}
     </div>
   </div>
@@ -214,8 +217,8 @@ function render() {
       return `<div class="mt ${m.won ? "w" : "l"}">
         <a class="item" href="https://www.opendota.com/matches/${esc(id)}" target="_blank" rel="noopener">
         ${pic(hh)}
-        <div class="grow"><div class="hl"><b>${esc(hh.name)}</b><span class="sep">|</span><span class="res ${m.won ? "win" : "loss"}">${m.won ? "Победа" : "Поражение"}</span></div>
-        <div class="kda">${m.kills}/<u>${m.deaths}</u>/${m.assists}<span class="dot">•</span><span class="dur">${dur(m.duration || 0)}</span></div></div></a>
+        <div class="grow"><div class="hl"><b>${esc(hh.name)}</b><span class="dot">•</span><span class="dur">${dur(m.duration || 0)}</span></div>
+        <div class="kda">${m.kills}/<u>${m.deaths}</u>/${m.assists}<span class="sep">|</span><span class="res ${m.won ? "win" : "loss"}">${m.won ? "Победа" : "Поражение"}</span></div></div></a>
         <button class="more" id="b${id}" onclick="tg(${id})" aria-label="Подробнее" aria-expanded="${op}">${op ? "▴" : "▾"}</button>
         <div class="det ${op ? "open" : ""}" id="d${id}"><div class="dw"><div class="di">${op ? detHTML(m) : ""}</div></div></div></div>`;
     }).join("") : `<div class="mute">Матчей не нашлось. Проверь, что в настройках Dota 2 включена «Публичная история матчей».</div>`}
@@ -228,69 +231,35 @@ function render() {
   reveal();
 }
 
-const LANE = { 1: "лёгкая линия", 2: "центр", 3: "сложная линия", 4: "лес" };
-const POS = { 1: "Керри", 2: "Мид", 3: "Оффлейн", 4: "Саппорт", 5: "Хард-саппорт" };
-const LRES = { w: ["Победа", "win", "▲"], d: ["Ничья", "", "▬"], l: ["Поражение", "loss", "▼"] };
 const n0 = v => v != null ? Number(v).toLocaleString("ru-RU") : "—";
 
-// Position is an estimate from lane + last hits, so it only works for parsed matches.
-function posOf(d) {
-  if (d.lane_role == null) return null;
-  const rad = d.player_slot < 128, r = d.is_roaming ? 0 : d.lane_role;
-  if (r === 0) return 4;
-  if (r === 2) return 2;
-  if (r !== 1 && r !== 3) return null;
-  const mates = (d._all || []).filter(x => (x.player_slot < 128) === rad && !x.is_roaming && x.lane_role === r);
-  const core = mates.slice().sort((a, b) => (b.last_hits || 0) - (a.last_hits || 0))[0];
-  return core === d ? (r === 1 ? 1 : 3) : (r === 1 ? 5 : 4);
-}
-
-// Lane result: average gold at minute 10 against the opposite lane (parsed matches only).
-function laneOf(d) {
-  const r = d.is_roaming ? 0 : d.lane_role, opp = { 1: 3, 2: 2, 3: 1 }[r], rad = d.player_slot < 128;
-  if (!opp) return null;
-  const avg = (side, role) => {
-    const xs = (d._all || []).filter(x => (x.player_slot < 128) === side && !x.is_roaming && x.lane_role === role && x.gold_t && x.gold_t.length > 10);
-    return xs.length ? xs.reduce((a, x) => a + x.gold_t[10], 0) / xs.length : null;
-  };
-  const a = avg(rad, r), b = avg(!rad, opp);
-  if (!a || !b) return null;
-  const k = (a - b) / b;
-  return k > 0.07 ? "w" : k < -0.07 ? "l" : "d";
-}
-
 function itemsHTML(d) {
+  if (!S.itm) return "";
   const one = (id, c) => {
-    const nm = id && S.itm && S.itm[id];
-    return nm ? `<img class="it ${c}" src="${IMG}/apps/dota2/images/dota_react/items/${esc(nm)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : "";
+    const nm = id && S.itm[id];
+    return nm ? `<img class="it ${c}" src="${IMG}/apps/dota2/images/dota_react/items/${esc(nm)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="it em ${c}"></span>`;
   };
-  const html = [0, 1, 2, 3, 4, 5].map(i => one(d["item_" + i], "")).join("") + [0, 1, 2].map(i => one(d["backpack_" + i], "bp")).join("") + one(d.item_neutral, "nu");
-  return html ? `<div class="its">${html}</div>` : "";
+  const grid = [0, 1, 2, 3, 4, 5].map(i => one(d["item_" + i], "")).join("") + [0, 1, 2].map(i => one(d["backpack_" + i], "bp")).join("");
+  return `<div class="its"><div class="ig">${grid}</div>${one(d.item_neutral, "nu")}</div>`;
 }
 
 function detHTML(m) {
   const d = S.det[m.match_id];
-  const diff = m.kills - m.deaths;
-  const kd = m.deaths ? (m.kills / m.deaths).toFixed(2) : String(m.kills);
   const cell = (l, v, sub, c) => `<div><div class="mute">${l}</div><div class="num ${c || ""}">${v}</div>${sub ? `<div class="mute">${sub}</div>` : ""}</div>`;
-  let h = cell("К/Д", kd, `${diff > 0 ? "+" : ""}${diff}, ${diff > 0 ? "в плюсе" : diff < 0 ? "в минусе" : "ровно"}`, diff > 0 ? "win" : diff < 0 ? "loss" : ""), top = "", bottom = "";
+  let h = "", bottom = "";
   if (d === "load") h += `<div class="mute" style="grid-column:1/-1;align-self:center">Загружаю подробности…</div>`;
   else if (d === "err") h += `<div class="mute" style="grid-column:1/-1;align-self:center">Не получилось загрузить, сверни и открой ещё раз</div>`;
   else if (d) {
     const nw = d.net_worth != null ? d.net_worth : d.total_gold;
-    const pos = posOf(d), ln = laneOf(d);
-    if (pos) top = `<div class="pos"><span class="num">Позиция ${pos}</span><span class="mute">${POS[pos]}</span></div>`;
+    h += cell("Крип стат", `${n0(d.last_hits)} / ${n0(d.denies)}`, "ластхиты / денаи");
     h += cell("Нетворс", n0(nw));
     h += cell("GPM", n0(d.gold_per_min));
     h += cell("XPM", n0(d.xp_per_min));
     h += cell("Урон по героям", n0(d.hero_damage));
     h += cell("Урон по башням", n0(d.tower_damage));
-    if (d.hero_healing > 0) h += cell("Лечение", n0(d.hero_healing));
-    if (ln) h += cell("Линия", `${LRES[ln][2]} ${LRES[ln][0]}`, LANE[d.lane_role] || "", LRES[ln][1]);
-    else if (d.lane_role == null) h += `<div class="mute" style="grid-column:1/-1">Позиции и линии нет: матч не разобран на OpenDota</div>`;
     bottom = itemsHTML(d);
   }
-  return `${top}<div class="dg">${h}</div>${bottom}`;
+  return `<div class="dg">${h}</div>${bottom}`;
 }
 
 function upd(id) {
@@ -309,10 +278,8 @@ async function tg(id) {
     S.det[id] = "load"; upd(id);
     try {
       if (!S.itm) { try { S.itm = await get("/constants/item_ids"); } catch (e) {} }
-      const d = await get("/matches/" + id), ps = d.players || [];
-      const pl = ps.find(x => x.player_slot === m.player_slot);
-      if (pl) pl._all = ps;
-      S.det[id] = pl || "err";
+      const d = await get("/matches/" + id);
+      S.det[id] = (d.players || []).find(x => x.player_slot === m.player_slot) || "err";
     } catch (e) { S.det[id] = "err"; }
   }
   upd(id);
