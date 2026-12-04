@@ -91,17 +91,75 @@ html{scroll-behavior:smooth}
 .tb-b{position:absolute;left:12px;top:calc(var(--top,24px) + 6px);width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--text) 10%,transparent)}
 .tb.on .tb-b{pointer-events:auto}
 .tb-b svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tb-pf{position:absolute;left:64px;right:62px;top:var(--top,24px);height:56px;display:flex;flex-direction:column;justify-content:center;min-width:0;opacity:0;will-change:transform,opacity}
+.tb-pf b{font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-pf span{font-size:13px;line-height:1.2;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-m{position:absolute;right:16px;top:calc(var(--top,24px) + 12px);width:32px;height:32px;opacity:0;will-change:transform,opacity}
+.tb-m .medal{width:32px;height:32px}
+.fa{position:fixed;left:0;top:0;width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--line);z-index:51;display:none;transform-origin:0 0;pointer-events:none;will-change:transform}
+.tb{transition:none}
 </style>
 </head>
 <body>
 <div class="tb" id="tb"></div>
 <div id="app"><div class="msg">Загружаю статистику…</div></div>
 <script>
+// Collapsing profile bar: the big avatar flies to the left, nick + rank fade in, medal slides in on the right.
 (function () {
-  var tb = document.getElementById("tb");
-  function upd() { tb.classList.toggle("on", window.scrollY > 40); }
+  var tb = document.getElementById("tb"), fa = null, pfEl = null, mdEl = null;
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var ease = function (p) { return p * p * (3 - 2 * p); };
+  window.buildBar = function (d) {
+    if (fa) fa.remove();
+    fa = null;
+    tb.innerHTML = '<div class="tb-pf"><b></b><span></span></div><div class="tb-m"></div>';
+    pfEl = tb.querySelector(".tb-pf");
+    mdEl = tb.querySelector(".tb-m");
+    pfEl.querySelector("b").textContent = d.name;
+    pfEl.querySelector("span").textContent = d.rank;
+    mdEl.innerHTML = d.medal || "";
+    if (d.ava) { fa = document.createElement("img"); fa.src = d.ava; fa.alt = ""; }
+    else { fa = document.createElement("div"); }
+    fa.className = "fa";
+    document.body.appendChild(fa);
+    upd();
+  };
+  function upd() {
+    var top = document.querySelector(".top"), big = document.querySelector(".top .ava");
+    if (!top || !big || !fa) {
+      tb.style.opacity = 0;
+      if (fa) fa.style.display = "none";
+      return;
+    }
+    var t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 24;
+    var barH = t + 56;
+    var r = big.getBoundingClientRect();
+    var p = clamp((barH + 40 - r.top) / 100), e = ease(p);
+    tb.style.opacity = p;
+    var q = clamp((p - 0.45) / 0.55), qe = ease(q);
+    pfEl.style.opacity = qe;
+    pfEl.style.transform = "translateY(" + ((1 - qe) * 10) + "px)";
+    mdEl.style.opacity = qe;
+    mdEl.style.transform = "translateX(" + ((1 - qe) * 18) + "px)";
+    var txt = top.lastElementChild;
+    if (txt) txt.style.opacity = 1 - clamp(p * 1.8);
+    if (p > 0) {
+      var size = r.width + (36 - r.width) * e;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      cx += (34 - cx) * e;
+      cy += ((t + 28) - cy) * e;
+      var sc = size / 36;
+      fa.style.display = "block";
+      fa.style.transform = "translate3d(" + (cx - 18 * sc) + "px," + (cy - 18 * sc) + "px,0) scale(" + sc + ")";
+      big.style.visibility = "hidden";
+    } else {
+      fa.style.display = "none";
+      big.style.visibility = "";
+    }
+  }
   addEventListener("scroll", upd, { passive: true });
-  upd();
+  addEventListener("resize", upd);
+  window.updBar = upd;
 })();
 </script>
 <script>
@@ -244,6 +302,7 @@ function render() {
     <span class="mute">Данные OpenDota, обновлено в ${new Date(S.at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</span>
     <button onclick="load()">Обновить</button>
   </section>`;
+  buildBar({ ava: pf.avatarfull || "", name: pf.personaname || "Игрок", rank: rank, medal: medal });
   reveal();
 }
 
