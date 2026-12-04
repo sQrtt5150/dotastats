@@ -48,9 +48,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .mt .kda{line-height:26px}
 .mt .res{width:auto;text-align:left}
 .mt .kda{text-align:left}
-.more{display:block;width:100%;margin:2px 0 10px;padding:6px 0;background:var(--soft);border:0;border-radius:14px;color:var(--mute);font-size:14px;line-height:1}
-.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;text-align:center}
-.dg .num{font-size:22px}
 .hi{width:58px;height:33px;border-radius:8px;object-fit:cover;background:var(--panel);flex:none}
 .grow{flex:1;min-width:0}
 .grow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -64,14 +61,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 html{scroll-behavior:smooth}
 .rv{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
-.det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.7,.2,1)}
-.det.open{grid-template-rows:1fr}
-.dw{overflow:hidden;min-height:0}
-.di{padding-bottom:12px}
 .medal{position:relative;width:34px;height:34px;flex:none}
 .medal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.its{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
-.ig{display:grid;grid-template-columns:repeat(3,46px);gap:5px}
 .it{width:46px;height:34px;border-radius:8px;object-fit:cover;background:var(--soft)}
 .it.em{display:block;background:color-mix(in srgb,var(--text) 6%,transparent)}
 .it.bp{opacity:.55}.it.nu{width:38px;height:38px;border-radius:50%}
@@ -79,7 +70,21 @@ html{scroll-behavior:smooth}
 .mt .item{gap:10px}
 .mt .kda{white-space:nowrap;font-size:clamp(13px,4vw,17px)}
 .mt .res{font-size:.9em}.hl .dot{margin:0}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.det{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}}
+.chev{color:var(--mute);font-size:24px;line-height:1;flex:none}
+.back{margin-bottom:12px}
+.mhead{text-align:center}
+.mres{font-size:26px;font-weight:700}
+.msc{font-size:34px;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums}
+.pl{padding:10px 0}.pl+.pl{border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.pl.me{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:14px;padding:10px 12px;margin:0 -12px}
+.pt{display:flex;align-items:center;gap:10px}
+.ps{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px;font-size:13px;color:var(--mute)}
+.ps b{color:var(--text);font-weight:500}
+.ps span{white-space:nowrap}
+.ir{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;align-items:center}
+.ir .it{width:100%;height:auto;aspect-ratio:4/3}
+.ir .it.nu{width:78%;aspect-ratio:1;border-radius:50%;justify-self:center}
 </style>
 </head>
 <body>
@@ -90,7 +95,7 @@ const IMG = "https://cdn.cloudflare.steamstatic.com";
 const RANKS = "https://www.opendota.com/assets/images/dota2/rank_icons";
 const ID = new URLSearchParams(location.search).get("id") || "1856946618";
 const MEDALS = ["", "Herald", "Guardian", "Crusader", "Archon", "Legend", "Ancient", "Divine", "Immortal"];
-const S = { open: {}, det: {}, n: 25, p: null, wl: null, mt: [], hs: [], H: {}, at: 0 };
+const S = { full: {}, cur: null, scroll: 0, n: 25, p: null, wl: null, mt: [], hs: [], H: {}, at: 0 };
 
 // The Android host injects the active Telegram/ExteraGram palette here.
 // The fallback palette above keeps the page usable in a normal browser.
@@ -153,7 +158,7 @@ async function load() {
     S.H[k] = { name: h.localized_name, img: h.img ? IMG + h.img.split("?")[0] : "" };
   }
   S.at = Date.now();
-  render();
+  route();
 }
 
 function render() {
@@ -211,14 +216,12 @@ function render() {
     <h2>История матчей</h2>
     ${sl.length ? sl.map(m => {
       const hh = hero(m.hero_id);
-      const id = m.match_id, op = !!S.open[id];
+      const id = m.match_id;
       return `<div class="mt ${m.won ? "w" : "l"}">
-        <a class="item" href="https://www.opendota.com/matches/${esc(id)}" target="_blank" rel="noopener">
+        <a class="item" href="#m${id}">
         ${pic(hh)}
         <div class="grow"><div class="hl"><b>${esc(hh.name)}</b><span class="dot">•</span><span class="dur">${dur(m.duration || 0)}</span></div>
-        <div class="kda">${m.kills}/<u>${m.deaths}</u>/${m.assists}<span class="sep">|</span><span class="res ${m.won ? "win" : "loss"}">${m.won ? "Победа" : "Поражение"}</span></div></div></a>
-        <button class="more" id="b${id}" onclick="tg(${id})" aria-label="Подробнее" aria-expanded="${op}">${op ? "▴" : "▾"}</button>
-        <div class="det ${op ? "open" : ""}" id="d${id}"><div class="dw"><div class="di">${op ? detHTML(m) : ""}</div></div></div></div>`;
+        <div class="kda">${m.kills}/<u>${m.deaths}</u>/${m.assists}<span class="sep">|</span><span class="res ${m.won ? "win" : "loss"}">${m.won ? "Победа" : "Поражение"}</span></div></div><span class="chev">›</span></a></div>`;
     }).join("") : `<div class="mute">Матчей не нашлось. Проверь, что в настройках Dota 2 включена «Публичная история матчей».</div>`}
   </section>
 
@@ -231,57 +234,75 @@ function render() {
 
 const n0 = v => v != null ? Number(v).toLocaleString("ru-RU") : "—";
 
-function itemsHTML(d) {
+function itemsRow(p) {
   if (!S.itm) return "";
   const one = (id, c) => {
     const nm = id && S.itm[id];
     return nm ? `<img class="it ${c}" src="${IMG}/apps/dota2/images/dota_react/items/${esc(nm)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="it em ${c}"></span>`;
   };
-  const grid = [0, 1, 2, 3, 4, 5].map(i => one(d["item_" + i], "")).join("") + [0, 1, 2].map(i => one(d["backpack_" + i], "bp")).join("");
-  return `<div class="its"><div class="ig">${grid}</div>${one(d.item_neutral, "nu")}</div>`;
+  return `<div class="ir">${[0, 1, 2, 3, 4, 5].map(i => one(p["item_" + i], "")).join("")}${one(p.item_neutral, "nu")}</div>`;
 }
 
-function detHTML(m) {
-  const d = S.det[m.match_id];
-  const cell = (l, v, sub, c) => `<div><div class="mute">${l}</div><div class="num ${c || ""}">${v}</div>${sub ? `<div class="mute">${sub}</div>` : ""}</div>`;
-  let h = "", bottom = "";
-  if (d === "load") h += `<div class="mute" style="grid-column:1/-1;align-self:center">Загружаю подробности…</div>`;
-  else if (d === "err") h += `<div class="mute" style="grid-column:1/-1;align-self:center">Не получилось загрузить, сверни и открой ещё раз</div>`;
-  else if (d) {
-    const nw = d.net_worth != null ? d.net_worth : d.total_gold;
-    h += cell("Крип стат", `${n0(d.last_hits)} / ${n0(d.denies)}`, "ластхиты / денаи");
-    h += cell("Нетворс", n0(nw));
-    h += cell("GPM", n0(d.gold_per_min));
-    h += cell("XPM", n0(d.xp_per_min));
-    h += cell("Урон по героям", n0(d.hero_damage));
-    h += cell("Урон по башням", n0(d.tower_damage));
-    bottom = itemsHTML(d);
-  }
-  return `<div class="dg">${h}</div>${bottom}`;
+function prow(p) {
+  const hh = hero(p.hero_id), me = String(p.account_id) === String(ID);
+  const nw = p.net_worth != null ? p.net_worth : p.total_gold;
+  const st = (l, v) => `<span>${l} <b>${v}</b></span>`;
+  return `<div class="pl${me ? " me" : ""}"><div class="pt">${pic(hh)}
+    <div class="grow"><b>${esc(hh.name)}</b><div class="mute">${esc(p.personaname || p.name || "Аноним")}${p.level ? " · ур. " + p.level : ""}</div></div>
+    <div class="kda">${p.kills}/<u>${p.deaths}</u>/${p.assists}</div></div>
+    <div class="ps">${st("ЛХ/ДН", n0(p.last_hits) + "/" + n0(p.denies))}${st("GPM", n0(p.gold_per_min))}${st("XPM", n0(p.xp_per_min))}${st("Нетворс", n0(nw))}${st("Урон", n0(p.hero_damage))}${st("Башни", n0(p.tower_damage))}</div>
+    ${itemsRow(p)}</div>`;
 }
 
-function upd(id) {
-  const m = S.mt.find(x => x.match_id === id), el = $("#d" + id), b = $("#b" + id);
-  if (!m || !el) return;
-  if (S.open[id]) el.querySelector(".di").innerHTML = detHTML(m);
-  el.classList.toggle("open", !!S.open[id]);
-  b.textContent = S.open[id] ? "▴" : "▾";
-  b.setAttribute("aria-expanded", !!S.open[id]);
+function matchHTML(d) {
+  const ps = d.players || [];
+  const rad = ps.filter(p => p.player_slot < 128), dire = ps.filter(p => p.player_slot >= 128);
+  const mine = ps.find(p => String(p.account_id) === String(ID));
+  const won = mine ? (mine.player_slot < 128) === !!d.radiant_win : null;
+  const res = won == null ? (d.radiant_win ? "Победа Сил Света" : "Победа Сил Тьмы") : won ? "Победа" : "Поражение";
+  const team = (t, list, win) => `<section><h2>${t}${win ? ' <span class="win">· победа</span>' : ""}</h2>${list.map(prow).join("")}</section>`;
+  return `<section class="mhead"><div class="mres ${won == null ? "" : won ? "win" : "loss"}">${res}</div>
+    <div class="msc">${d.radiant_score != null ? d.radiant_score : "–"} : ${d.dire_score != null ? d.dire_score : "–"}</div>
+    <div class="mute">Свет : Тьма · ${dur(d.duration || 0)}${d.start_time ? " · " + ago(d.start_time) : ""}</div></section>
+    ${team("Силы Света", rad, d.radiant_win)}${team("Силы Тьмы", dire, !d.radiant_win)}`;
 }
 
-async function tg(id) {
-  S.open[id] = !S.open[id];
-  const m = S.mt.find(x => x.match_id === id);
-  if (S.open[id] && m && (!S.det[id] || S.det[id] === "err")) {
-    S.det[id] = "load"; upd(id);
+function paintMatch(id) {
+  const d = S.full[id];
+  const body = d === "err" ? `<div class="msg">Не получилось загрузить матч<br><br><button onclick="retryM()">Повторить</button></div>`
+    : (!d || d === "load") ? `<div class="msg">Загружаю матч…</div>` : matchHTML(d);
+  $("#app").innerHTML = `<button class="back" onclick="history.back()">‹ Назад</button>${body}`;
+}
+
+async function showMatch(id) {
+  S.cur = id;
+  window.scrollTo(0, 0);
+  if (!S.full[id] || S.full[id] === "err") {
+    S.full[id] = "load"; paintMatch(id);
     try {
       if (!S.itm) { try { S.itm = await get("/constants/item_ids"); } catch (e) {} }
-      const d = await get("/matches/" + id);
-      S.det[id] = (d.players || []).find(x => x.player_slot === m.player_slot) || "err";
-    } catch (e) { S.det[id] = "err"; }
+      S.full[id] = await get("/matches/" + id);
+    } catch (e) { S.full[id] = "err"; }
   }
-  upd(id);
+  if (S.cur === id) paintMatch(id);
 }
+
+function retryM() { const id = S.cur; if (id) { S.full[id] = null; showMatch(id); } }
+
+// The match page is a #m<id> route, so the Android back button simply returns to the list.
+function route() {
+  if (!S.at) return;
+  const m = /^#m(\d+)$/.exec(location.hash);
+  if (m) {
+    if (S.cur === null) S.scroll = window.scrollY;
+    showMatch(Number(m[1]));
+  } else {
+    S.cur = null;
+    render();
+    window.scrollTo(0, S.scroll || 0);
+  }
+}
+window.addEventListener("hashchange", route);
 
 // Soft fade-in while scrolling; skipped when IntersectionObserver is missing.
 function reveal() {
