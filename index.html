@@ -17,6 +17,7 @@
       --win: #4cc9a0;
       --loss: #e5546a;
       --gold: #d9ae55;
+      --top: max(24px, env(safe-area-inset-top, 24px));
       color-scheme: dark
     }
 
@@ -521,7 +522,7 @@
       left: 0;
       right: 0;
       top: 0;
-      z-index: 50;
+      z-index: 50; 
       height: calc(var(--top, 24px) + 60px);
       padding-top: var(--top, 24px);
       display: flex;
@@ -581,8 +582,8 @@
       position: absolute;
       left: 12px;
       top: calc(var(--top, 24px) + 6px);
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       padding: 0;
       display: flex;
@@ -607,7 +608,7 @@
 
     .tb-pf {
       position: absolute;
-      left: 72px;
+      left: 64px;
       right: 62px;
       top: var(--top, 24px);
       height: 60px;
@@ -656,8 +657,8 @@
       position: fixed;
       left: 0;
       top: 0;
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       object-fit: cover;
       background: var(--line);
@@ -707,7 +708,7 @@
           if (fa) fa.style.display = "none";
           return;
         }
-        var t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 24;
+        var t = pfEl.getBoundingClientRect().top;
         var r = big.getBoundingClientRect();
         var p = clamp(window.scrollY / 100), e = ease(p);
         tb.style.opacity = p;
@@ -727,13 +728,13 @@
         var txt = top.lastElementChild;
         if (txt) txt.style.opacity = 1 - clamp(p * 1.8);
         if (p > 0) {
-          var size = r.width + (48 - r.width) * e;
+          var size = r.width + (44 - r.width) * e;
           var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-          cx += (36 - cx) * e;
-          cy += ((t + 30) - cy) * e;
-          var sc = size / 48;
+          cx += (34 - cx) * e;
+          cy += ((t + 28) - cy) * e;
+          var sc = size / 44;
           fa.style.display = "block";
-          fa.style.transform = "translate3d(" + (cx - 24 * sc) + "px," + (cy - 24 * sc) + "px,0) scale(" + sc + ")";
+          fa.style.transform = "translate3d(" + (cx - 22 * sc) + "px," + (cy - 22 * sc) + "px,0) scale(" + sc + ")";
           big.style.visibility = "hidden";
         } else {
           fa.style.display = "none";
