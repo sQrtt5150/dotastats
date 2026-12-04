@@ -17,81 +17,194 @@
       --win: #4cc9a0;
       --loss: #e5546a;
       --gold: #d9ae55;
-      color-scheme: dark
+      --top: max(24px, env(safe-area-inset-top, 24px));
+      color-scheme: dark;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0
+      margin: 0;
     }
 
     html {
-      scroll-behavior: smooth
+      scroll-behavior: smooth;
+    }
+
+    /* The Android host normally injects this spacer for the status bar.
+       This page reserves the same area itself so its HTML header can own the full layout. */
+    html body::before {
+      content: none !important;
+      display: none !important;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
       font: 16px/1.4 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
-      padding: max(16px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
-      -webkit-font-smoothing: antialiased
+      padding: calc(var(--top) + 58px) 12px max(24px, env(safe-area-inset-bottom, 0px));
+      -webkit-font-smoothing: antialiased;
     }
 
     #app {
       max-width: 720px;
-      margin: 0 auto
+      margin: 0 auto;
+    }
+
+    .meta-header {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--top) + 56px);
+      padding-top: var(--top);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      isolation: isolate;
+    }
+
+    .meta-header::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(100% + 42px);
+      background: linear-gradient(to bottom,
+          color-mix(in srgb, var(--bg) 24%, transparent) 0%,
+          color-mix(in srgb, var(--bg) 12%, transparent) 55%,
+          transparent 100%);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      -webkit-mask-image: linear-gradient(to bottom,
+          #000 0%,
+          #000 45%,
+          transparent 100%);
+      mask-image: linear-gradient(to bottom,
+          #000 0%,
+          #000 45%,
+          transparent 100%);
+    }
+
+    .meta-back {
+      position: absolute;
+      left: 12px;
+      top: calc(var(--top) + 6px);
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--text) 10%, transparent);
+      color: var(--text);
+      pointer-events: auto;
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+    }
+
+    .meta-back svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .meta-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      max-width: calc(100% - 48px);
+      height: 44px;
+      padding: 0 18px;
+      border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--text) 10%, transparent);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 2px 10px color-mix(in srgb, #000 10%, transparent);
     }
 
     .num {
-      font-variant-numeric: tabular-nums
+      font-variant-numeric: tabular-nums;
     }
 
     h1 {
       font-size: 20px;
       font-weight: 600;
-      text-align: center
+      text-align: center;
     }
 
     .sub,
     .mute {
-      color: var(--mute)
+      color: var(--mute);
     }
 
     .sub {
       text-align: center;
       font-size: 13px;
-      margin: 2px 0 14px
+      margin: 2px 0 14px;
     }
 
     .bar {
       display: flex;
+      align-items: center;
       gap: 8px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-bottom: 12px
+      margin-bottom: 12px;
     }
 
     button {
+      min-height: 40px;
       font: inherit;
       font-weight: 500;
       color: var(--text);
-      background: var(--panel);
-      border: 0;
+      background: color-mix(in srgb, var(--text) 8%, var(--panel));
+      border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
       border-radius: 999px;
       padding: 8px 18px;
-      cursor: pointer
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    button:active {
+      transform: scale(.97);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     button.on {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff
+      color: #fff;
     }
 
     .list {
       background: var(--panel);
       border-radius: 22px;
-      overflow: hidden
+      overflow: hidden;
     }
 
     .row {
@@ -99,7 +212,7 @@
       align-items: center;
       gap: 12px;
       padding: 10px 16px;
-      min-height: 56px
+      min-height: 56px;
     }
 
     .hi {
@@ -108,7 +221,7 @@
       border-radius: 10px;
       object-fit: cover;
       flex: none;
-      background: var(--soft)
+      background: var(--soft);
     }
 
     .nm {
@@ -118,14 +231,14 @@
       font-weight: 400;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis
+      text-overflow: ellipsis;
     }
 
     .nm small {
       display: block;
       font-weight: 400;
       font-size: 12px;
-      color: var(--mute)
+      color: var(--mute);
     }
 
     .st {
@@ -133,125 +246,100 @@
       text-align: right;
       font-size: 18px;
       font-weight: 500;
-      line-height: 1.1
+      line-height: 1.1;
     }
 
     .st small {
       display: block;
       font: 400 12px/1.3 Roboto, system-ui, sans-serif;
-      color: var(--mute)
+      color: var(--mute);
     }
 
     .win {
-      color: var(--win)
+      color: var(--win);
     }
 
     .loss {
-      color: var(--loss)
+      color: var(--loss);
     }
 
     .msg {
       text-align: center;
       color: var(--mute);
-      padding: 28px 0
+      padding: 28px 0;
     }
 
     .foot {
       text-align: center;
       color: var(--mute);
       font-size: 12px;
-      margin-top: 14px
+      margin-top: 14px;
     }
 
     .rv {
       opacity: 0;
       transform: translateY(10px);
-      animation: in .45s ease forwards
+      animation: in .45s ease forwards;
     }
 
     @keyframes in {
       to {
         opacity: 1;
-        transform: none
+        transform: none;
       }
     }
 
-    @media (prefers-reduced-motion:reduce) {
+    @media (max-width: 360px) {
+      .bar {
+        gap: 6px;
+      }
+
+      button {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .row {
+        gap: 9px;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .hi {
+        width: 52px;
+        height: 30px;
+      }
+
+      .st {
+        width: 56px;
+        font-size: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
       .rv {
         animation: none;
         opacity: 1;
-        transform: none
+        transform: none;
       }
-    }
 
-    .tb {
-      position: fixed;
-      left: 0;
-      right: 0;
-      top: 0;
-      z-index: 50;
-      height: calc(var(--top, 24px) + 56px);
-      padding-top: var(--top, 24px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: color-mix(in srgb, var(--bg) 70%, transparent);
-      -webkit-backdrop-filter: blur(22px);
-      backdrop-filter: blur(22px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .2s ease
-    }
-
-    .tb.on {
-      opacity: 1
-    }
-
-    .tb-t {
-      font-size: 18px;
-      font-weight: 600;
-      max-width: calc(100% - 140px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis
-    }
-
-    .tb-b {
-      text-decoration: none;
-      position: absolute;
-      left: 12px;
-      top: calc(var(--top, 24px) + 6px);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: color-mix(in srgb, var(--text) 10%, transparent)
-    }
-
-    .tb.on .tb-b {
-      pointer-events: auto
-    }
-
-    .tb-b svg {
-      width: 22px;
-      height: 22px;
-      stroke: var(--text);
-      fill: none;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round
+      button {
+        transition: none;
+      }
     }
   </style>
 </head>
 
 <body>
-  <div class="tb" id="tb"><a class="tb-b" href="dotabar://back" aria-label="Назад"><svg viewBox="0 0 24 24">
-        <path d="M15 5l-7 7 7 7" />
-      </svg></a>
-    <div class="tb-t" id="tbt"></div>
+  <div class="meta-header">
+    <button class="meta-back" type="button" aria-label="Назад" onclick="location.href='exteragram://back'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="meta-title" id="meta-title">Мета: Керри</div>
   </div>
   <div id="app">
     <div class="msg">Загружаю…</div>
@@ -260,7 +348,6 @@
     const API = "https://api.opendota.com/api";
     const IMG = "https://cdn.cloudflare.steamstatic.com";
     const MIN_PR = 0.7;
-    const SHORT = {1: "Керри", 2: "Мид", 3: "Хард", 4: "Саппорт 4", 5: "Саппорт 5"};
     const POS = {1: "Керри", 2: "Мид", 3: "Оффлейн", 4: "Саппорт", 5: "Хард-саппорт"};
     const S = {pos: 1, sort: "wr", D: null, H: {}};
 
@@ -282,30 +369,44 @@
     const hero = id => S.H[id] || {name: "Герой #" + id, img: ""};
 
     function render() {
-      document.getElementById("tbt").textContent = "Мета: " + SHORT[S.pos];
-      const D = S.D, key = {wr: "wr", pr: "pr", m: "m"}[S.sort];
+      const title = "Мета: " + POS[S.pos];
+      document.title = title;
+      const titleElement = document.getElementById("meta-title");
+      if (titleElement) titleElement.textContent = title;
+
+      const D = S.D;
+      const key = {wr: "wr", pr: "pr", m: "m"}[S.sort];
       const list = (D.positions[S.pos] || []).filter(x => x.pr >= MIN_PR).sort((a, b) => b[key] - a[key]);
       const when = new Date(D.updated).toLocaleString("ru-RU", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
       const br = (D.brackets && D.brackets.length ? D.brackets.map(b => b[0] + b.slice(1).toLowerCase()).join(" + ") : "все ранги");
-      const tab = (n) => `<button class="${S.pos === n ? "on" : ""}" onclick="setPos(${n})">${n}</button>`;
+      const tab = n => `<button class="${S.pos === n ? "on" : ""}" onclick="setPos(${n})">${n}</button>`;
       const srt = (k, t) => `<button class="${S.sort === k ? "on" : ""}" onclick="setSort('${k}')">${t}</button>`;
       const rows = list.map(x => {
-        const h = hero(x.h), c = x.wr >= 50.5 ? "win" : x.wr < 49.5 ? "loss" : "";
+        const h = hero(x.h);
+        const c = x.wr >= 50.5 ? "win" : x.wr < 49.5 ? "loss" : "";
         return `<div class="row"><img class="hi" src="${esc(h.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-      <div class="nm">${esc(h.name)}<small>${n0(x.m)} игр</small></div>
-      <div class="st num ${c}">${x.wr.toFixed(1)}%<small>винрейт</small></div>
-      <div class="st num">${x.pr.toFixed(1)}%<small>пикрейт</small></div></div>`;
+          <div class="nm">${esc(h.name)}<small>${n0(x.m)} игр</small></div>
+          <div class="st num ${c}">${x.wr.toFixed(1)}%<small>винрейт</small></div>
+          <div class="st num">${x.pr.toFixed(1)}%<small>пикрейт</small></div></div>`;
       }).join("");
+
       document.getElementById("app").innerHTML = `<div class="rv">
-    <h1>Мета: позиция ${S.pos} · ${POS[S.pos]}</h1>
-    <div class="sub">${esc(br)} · обновлено ${esc(when)}</div>
-    <div class="bar">${[1, 2, 3, 4, 5].map(tab).join("")}</div>
-    <div class="bar">${srt("wr", "Винрейт")}${srt("pr", "Пикрейт")}${srt("m", "Игры")}</div>
-    ${rows ? '<div class="list">' + rows + '</div>' : '<div class="msg">Нет героев с достаточной выборкой</div>'}
-    <div class="foot">Герои с пикрейтом от ${MIN_PR}%. Данные: STRATZ</div></div>`;
+        <div class="bar">${[1, 2, 3, 4, 5].map(tab).join("")}</div>
+        <div class="bar">${srt("wr", "Винрейт")}${srt("pr", "Пикрейт")}${srt("m", "Игры")}</div>
+        <div class="sub">${esc(br)} · обновлено ${esc(when)}</div>
+        ${rows ? '<div class="list">' + rows + '</div>' : '<div class="msg">Нет героев с достаточной выборкой</div>'}
+        <div class="foot">Герои с пикрейтом от ${MIN_PR}%. Данные: STRATZ</div></div>`;
     }
-    function setPos(n) {S.pos = n; render();}
-    function setSort(k) {S.sort = k; render();}
+
+    function setPos(n) {
+      S.pos = n;
+      render();
+    }
+
+    function setSort(k) {
+      S.sort = k;
+      render();
+    }
 
     async function load() {
       try {
@@ -320,18 +421,8 @@
         document.getElementById("app").innerHTML = `<div class="msg">Не получилось загрузить данные<br><small>${esc(e.message)}</small></div>`;
       }
     }
+
     load();
-    (function () {
-      var tb = document.getElementById("tb");
-      function upd() {
-        var h = document.querySelector("h1");
-        var limit = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 24) + 56;
-        var on = h ? h.getBoundingClientRect().bottom < limit : window.scrollY > 40;
-        tb.classList.toggle("on", on);
-      }
-      addEventListener("scroll", upd, {passive: true});
-    })();
   </script>
 </body>
-
 </html>
