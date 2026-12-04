@@ -3,43 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dota 2 Мета</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Dota 2 Meta</title>
 <style>
 :root{--bg:#101820;--panel:#18232f;--soft:#18232f;--line:#26364a;--text:#e8edf3;--mute:#8497ab;--accent:#4da6ff;--win:#4cc9a0;--loss:#e5546a;--gold:#d9ae55;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(16px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
 #app{max-width:720px;margin:0 auto}
-h1,.num{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
-h1{font-size:32px;font-weight:700;text-align:center;line-height:1.1}
-section{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 45%,transparent);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
-.mute{color:var(--mute);font-size:13px}
-.c{text-align:center;margin-top:4px}
+.num{font-variant-numeric:tabular-nums}
+h1{font-size:20px;font-weight:600;text-align:center}
+.sub,.mute{color:var(--mute)}
+.sub{text-align:center;font-size:13px;margin:2px 0 14px}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;font-weight:500;color:var(--text);background:var(--panel);border:0;border-radius:999px;padding:8px 18px;cursor:pointer}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.list{background:var(--panel);border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:56px}
+.hi{width:58px;height:33px;border-radius:10px;object-fit:cover;flex:none;background:var(--soft)}
+.nm{flex:1;min-width:0;font-size:17px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.st{width:62px;text-align:right;font-size:18px;font-weight:500;line-height:1.1}
+.st small{display:block;font:400 12px/1.3 Roboto,system-ui,sans-serif;color:var(--mute)}
 .win{color:var(--win)}.loss{color:var(--loss)}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
-.chip{font:inherit;color:var(--text);background:transparent;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:999px;padding:7px 16px;cursor:pointer;transition:background .2s,color .2s}
-.chip.sm{padding:5px 13px;font-size:14px}
-.chip[aria-pressed=true]{background:var(--accent);border-color:transparent;color:#fff}
-.chip:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.row{display:grid;grid-template-columns:22px 56px minmax(0,1fr) 62px 56px;gap:8px;align-items:center;padding:8px 0}
-.row+.row{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
-.hd .mute{font-size:12px;text-align:right}.hd span:nth-child(3){text-align:left}
-.hi{width:56px;height:32px;border-radius:8px;object-fit:cover;background:var(--line)}
-.nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .num{font-size:20px;font-weight:600;text-align:right}
-.msg{text-align:center;padding:40px 0;color:var(--mute)}
-.foot{text-align:center;margin-top:4px}
-a{color:var(--accent)}
+.msg{text-align:center;color:var(--mute);padding:28px 0}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:14px}
+.rv{opacity:0;transform:translateY(10px);animation:in .45s ease forwards}
+@keyframes in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rv{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="msg">Загружаю…</div></div>
 <script>
 const API = "https://api.opendota.com/api";
 const IMG = "https://cdn.cloudflare.steamstatic.com";
-const MIN = 100; // hide heroes with too few games at a position
-const S = { pos: 1, sort: "m", meta: null, H: {} };
+const MIN_PR = 0.7;
+const POS = { 1: "Керри", 2: "Мид", 3: "Оффлейн", 4: "Саппорт", 5: "Хард-саппорт" };
+const S = { pos: 1, sort: "wr", D: null, H: {} };
 
 // The Android host injects the active Telegram/ExteraGram palette here.
 window.applyTelegramTheme = function (theme) {
@@ -54,44 +54,46 @@ window.applyTelegramTheme = function (theme) {
   if (typeof theme.dark === "boolean") document.documentElement.style.colorScheme = theme.dark ? "dark" : "light";
 };
 
-const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n0 = v => Number(v).toLocaleString("ru-RU");
 const hero = id => S.H[id] || { name: "Герой #" + id, img: "" };
 
-function setPos(p) { S.pos = p; render(); }
+function render() {
+  const D = S.D, key = { wr: "wr", pr: "pr", m: "m" }[S.sort];
+  const list = (D.positions[S.pos] || []).filter(x => x.pr >= MIN_PR).sort((a, b) => b[key] - a[key]);
+  const when = new Date(D.updated).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const br = (D.brackets && D.brackets.length ? D.brackets.map(b => b[0] + b.slice(1).toLowerCase()).join(" + ") : "все ранги");
+  const tab = (n) => `<button class="${S.pos === n ? "on" : ""}" onclick="setPos(${n})">${n}</button>`;
+  const srt = (k, t) => `<button class="${S.sort === k ? "on" : ""}" onclick="setSort('${k}')">${t}</button>`;
+  const rows = list.map(x => {
+    const h = hero(x.h), c = x.wr >= 50.5 ? "win" : x.wr < 49.5 ? "loss" : "";
+    return `<div class="row"><img class="hi" src="${esc(h.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div class="nm">${esc(h.name)}<small>${n0(x.m)} игр</small></div>
+      <div class="st num ${c}">${x.wr.toFixed(1)}%<small>винрейт</small></div>
+      <div class="st num">${x.pr.toFixed(1)}%<small>пикрейт</small></div></div>`;
+  }).join("");
+  document.getElementById("app").innerHTML = `<div class="rv">
+    <h1>Мета: позиция ${S.pos} · ${POS[S.pos]}</h1>
+    <div class="sub">${esc(br)} · обновлено ${esc(when)}</div>
+    <div class="bar">${[1, 2, 3, 4, 5].map(tab).join("")}</div>
+    <div class="bar">${srt("wr", "Винрейт")}${srt("pr", "Пикрейт")}${srt("m", "Игры")}</div>
+    ${rows ? '<div class="list">' + rows + '</div>' : '<div class="msg">Нет героев с достаточной выборкой</div>'}
+    <div class="foot">Герои с пикрейтом от ${MIN_PR}%. Данные: STRATZ</div></div>`;
+}
+function setPos(n) { S.pos = n; render(); }
 function setSort(k) { S.sort = k; render(); }
 
-function render() {
-  const m = S.meta;
-  const rows = ((m.positions || {})[S.pos] || []).filter(x => x.m >= MIN).sort((a, b) => b[S.sort] - a[S.sort]);
-  const br = (m.brackets || []).join(" + ") || "все ранги";
-  const pos = [1, 2, 3, 4, 5].map(p => `<button class="chip" aria-pressed="${S.pos === p}" onclick="setPos(${p})">Поз. ${p}</button>`).join("");
-  const sort = [["m", "По играм"], ["wr", "По винрейту"], ["pr", "По пикрейту"]]
-    .map(([k, t]) => `<button class="chip sm" aria-pressed="${S.sort === k}" onclick="setSort('${k}')">${t}</button>`).join("");
-  const list = rows.map((x, i) => {
-    const h = hero(x.h);
-    const img = h.img ? `<img class="hi" src="${esc(h.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="hi"></span>`;
-    return `<div class="row"><span class="mute">${i + 1}</span>${img}<div class="nm"><b>${esc(h.name)}</b><div class="mute">${n0(x.m)} игр</div></div><span class="num ${x.wr >= 50 ? "win" : "loss"}">${x.wr.toFixed(1)}%</span><span class="num">${x.pr.toFixed(1)}%</span></div>`;
-  }).join("");
-  const d = new Date(m.updated);
-  $("#app").innerHTML = `<section><h1>Мета недели</h1><div class="mute c">${esc(br)} · обновлено ${isNaN(d) ? "—" : d.toLocaleDateString("ru-RU")}</div><div class="chips">${pos}</div><div class="chips">${sort}</div></section>
-<section><div class="row hd"><span></span><span></span><span class="mute">Герой</span><span class="mute">Винрейт</span><span class="mute">Пик</span></div>${list || '<div class="msg">Мало данных</div>'}</section>
-<div class="foot mute">Данные: STRATZ · <a href="index.html">Мой профиль</a></div>`;
-}
-
 async function load() {
-  $("#app").innerHTML = '<div class="msg">Загружаю…</div>';
   try {
-    const [m, h] = await Promise.all([
-      fetch("data/meta.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("meta.json → " + r.status); return r.json(); }),
-      fetch(API + "/constants/heroes").then(r => r.ok ? r.json() : {}).catch(() => ({}))
+    const [D, H] = await Promise.all([
+      fetch("data/meta.json?" + Date.now()).then(r => { if (!r.ok) throw new Error("meta.json " + r.status); return r.json(); }),
+      fetch(API + "/constants/heroes").then(r => { if (!r.ok) throw new Error("heroes " + r.status); return r.json(); })
     ]);
-    S.meta = m; S.H = {};
-    for (const [k, v] of Object.entries(h)) S.H[k] = { name: v.localized_name, img: v.img ? IMG + v.img.split("?")[0] : "" };
+    for (const k in H) S.H[k] = { name: H[k].localized_name, img: H[k].img ? IMG + H[k].img.split("?")[0] : "" };
+    S.D = D;
     render();
   } catch (e) {
-    $("#app").innerHTML = `<div class="msg">Данных пока нет<br><span class="mute">${esc(e.message)}</span><br><br><button class="chip" onclick="load()">Повторить</button></div>`;
+    document.getElementById("app").innerHTML = `<div class="msg">Не получилось загрузить данные<br><small>${esc(e.message)}</small></div>`;
   }
 }
 load();
