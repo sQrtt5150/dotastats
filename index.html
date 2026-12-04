@@ -4,30 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dota 2 Stats</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#101820;--panel:#18232f;--soft:#18232f;--line:#26364a;--text:#e8edf3;--mute:#8497ab;--accent:#4da6ff;--win:#4cc9a0;--loss:#e5546a;--gold:#d9ae55;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font:16px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(16px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
 #app{max-width:720px;margin:0 auto}
-h2,.num{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
-h2{font-size:22px;font-weight:600;margin-bottom:12px;text-align:center}
-.top,section{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 45%,transparent);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.num{font-variant-numeric:tabular-nums}
+h2{font-size:19px;font-weight:600;margin-bottom:12px;text-align:center}
+.top,section{background:var(--panel);border-radius:22px;padding:16px;margin-bottom:12px}
 .mute{color:var(--mute);font-size:13px}
 .win{color:var(--win)}.loss{color:var(--loss)}
 .top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 16px}
 .ava{width:96px;height:96px;border-radius:50%;background:var(--line);object-fit:cover;flex:none}
-.name{font-family:"Barlow Condensed",sans-serif;font-size:42px;font-weight:700;line-height:1.05;overflow-wrap:anywhere}
-.rank{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:600;line-height:1.2;color:var(--gold);margin-top:2px;display:flex;align-items:center;justify-content:center;gap:6px}
+.name{font-size:30px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.rank{font-size:18px;font-weight:500;line-height:1.2;color:var(--gold);margin-top:2px;display:flex;align-items:center;justify-content:center;gap:6px}
 .wr+.wr{margin-top:18px}
 .wr-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.wr-row b{font-weight:600;font-size:16px}
-.num{font-size:42px;font-weight:700;line-height:1.05}
+.wr-row b{font-weight:500;font-size:17px}
+.num{font-size:28px;font-weight:600;line-height:1.1}
 .bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--win)}
 .bar.l i{background:var(--loss)}
-button{font:inherit;color:var(--text);background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 45%,transparent);border-radius:999px;padding:7px 18px;cursor:pointer}
+button{font:inherit;font-weight:500;color:var(--text);background:color-mix(in srgb,var(--text) 8%,var(--panel));border:0;border-radius:999px;padding:8px 18px;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .form{display:flex;gap:3px;margin-top:12px}
 .form i{flex:1;height:8px;border-radius:2px}
@@ -52,15 +50,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .mt .kda{text-align:left}
 .more{display:block;width:100%;margin:2px 0 10px;padding:6px 0;background:var(--soft);border:0;border-radius:14px;color:var(--mute);font-size:14px;line-height:1}
 .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;text-align:center}
-.dg .num{font-size:26px}
+.dg .num{font-size:22px}
 .hi{width:58px;height:33px;border-radius:8px;object-fit:cover;background:var(--panel);flex:none}
 .grow{flex:1;min-width:0}
-.grow b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kda{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.grow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kda{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
 .kda u{text-decoration:none}
-.res{width:78px;text-align:right;font-weight:600}
+.res{width:78px;text-align:right;font-weight:500}
 .hr{text-align:right;min-width:70px}
-.hr .num{font-size:24px}
+.hr .num{font-size:20px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .msg{padding:40px 0;text-align:center;color:var(--mute)}
 html{scroll-behavior:smooth}
@@ -79,7 +77,7 @@ html{scroll-behavior:smooth}
 .it.bp{opacity:.55}.it.nu{width:38px;height:38px;border-radius:50%}
 .kda .sep{color:var(--mute);margin:0 6px}
 .mt .item{gap:10px}
-.mt .kda{white-space:nowrap;font-size:clamp(14px,4.4vw,20px)}
+.mt .kda{white-space:nowrap;font-size:clamp(13px,4vw,17px)}
 .mt .res{font-size:.9em}.hl .dot{margin:0}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.det{transition:none}}
 </style>
