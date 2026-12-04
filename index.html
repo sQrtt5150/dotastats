@@ -134,7 +134,7 @@ html{scroll-behavior:smooth}
     var t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 24;
     var barH = t + 56;
     var r = big.getBoundingClientRect();
-    var p = clamp((barH + 40 - r.top) / 100), e = ease(p);
+    var p = clamp(window.scrollY / 100), e = ease(p);
     tb.style.opacity = p;
     var q = clamp((p - 0.45) / 0.55), qe = ease(q);
     pfEl.style.opacity = qe;
