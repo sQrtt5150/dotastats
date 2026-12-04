@@ -183,76 +183,10 @@
         transform: none
       }
     }
-
-    .tb {
-      position: fixed;
-      left: 0;
-      right: 0;
-      top: 0;
-      z-index: 50;
-      height: calc(var(--top, 24px) + 56px);
-      padding-top: var(--top, 24px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: color-mix(in srgb, var(--bg) 70%, transparent);
-      -webkit-backdrop-filter: blur(22px);
-      backdrop-filter: blur(22px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .2s ease
-    }
-
-    .tb.on {
-      opacity: 1
-    }
-
-    .tb-t {
-      font-size: 18px;
-      font-weight: 600;
-      max-width: calc(100% - 140px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis
-    }
-
-    .tb-b {
-      text-decoration: none;
-      position: absolute;
-      left: 12px;
-      top: calc(var(--top, 24px) + 6px);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: color-mix(in srgb, var(--text) 10%, transparent)
-    }
-
-    .tb.on .tb-b {
-      pointer-events: auto
-    }
-
-    .tb-b svg {
-      width: 22px;
-      height: 22px;
-      stroke: var(--text);
-      fill: none;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round
-    }
   </style>
 </head>
 
 <body>
-  <div class="tb" id="tb"><a class="tb-b" href="dotabar://back" aria-label="Назад"><svg viewBox="0 0 24 24">
-        <path d="M15 5l-7 7 7 7" />
-      </svg></a>
-    <div class="tb-t" id="tbt"></div>
-  </div>
   <div id="app">
     <div class="msg">Загружаю…</div>
   </div>
@@ -260,7 +194,6 @@
     const API = "https://api.opendota.com/api";
     const IMG = "https://cdn.cloudflare.steamstatic.com";
     const MIN_PR = 0.7;
-    const SHORT = {1: "Керри", 2: "Мид", 3: "Хард", 4: "Саппорт 4", 5: "Саппорт 5"};
     const POS = {1: "Керри", 2: "Мид", 3: "Оффлейн", 4: "Саппорт", 5: "Хард-саппорт"};
     const S = {pos: 1, sort: "wr", D: null, H: {}};
 
@@ -282,7 +215,7 @@
     const hero = id => S.H[id] || {name: "Герой #" + id, img: ""};
 
     function render() {
-      document.getElementById("tbt").textContent = "Мета: " + SHORT[S.pos];
+      document.title = "Мета: " + POS[S.pos];
       const D = S.D, key = {wr: "wr", pr: "pr", m: "m"}[S.sort];
       const list = (D.positions[S.pos] || []).filter(x => x.pr >= MIN_PR).sort((a, b) => b[key] - a[key]);
       const when = new Date(D.updated).toLocaleString("ru-RU", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
@@ -297,7 +230,6 @@
       <div class="st num">${x.pr.toFixed(1)}%<small>пикрейт</small></div></div>`;
       }).join("");
       document.getElementById("app").innerHTML = `<div class="rv">
-    <h1>Мета: позиция ${S.pos} · ${POS[S.pos]}</h1>
     <div class="sub">${esc(br)} · обновлено ${esc(when)}</div>
     <div class="bar">${[1, 2, 3, 4, 5].map(tab).join("")}</div>
     <div class="bar">${srt("wr", "Винрейт")}${srt("pr", "Пикрейт")}${srt("m", "Игры")}</div>
@@ -321,16 +253,6 @@
       }
     }
     load();
-    (function () {
-      var tb = document.getElementById("tb");
-      function upd() {
-        var h = document.querySelector("h1");
-        var limit = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 24) + 56;
-        var on = h ? h.getBoundingClientRect().bottom < limit : window.scrollY > 40;
-        tb.classList.toggle("on", on);
-      }
-      addEventListener("scroll", upd, {passive: true});
-    })();
   </script>
 </body>
 
