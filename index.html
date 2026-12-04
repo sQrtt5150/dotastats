@@ -1,251 +1,806 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dota 2 Stats</title>
-<style>
-:root{--bg:#101820;--panel:#18232f;--soft:#18232f;--line:#26364a;--text:#e8edf3;--mute:#8497ab;--accent:#4da6ff;--win:#4cc9a0;--loss:#e5546a;--gold:#d9ae55;color-scheme:dark}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font:16px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(16px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
-#app{max-width:720px;margin:0 auto}
-.num{font-variant-numeric:tabular-nums}
-h2{font-size:19px;font-weight:600;margin-bottom:12px;text-align:center}
-.top,section{background:var(--panel);border-radius:22px;padding:16px;margin-bottom:12px}
-.mute{color:var(--mute);font-size:13px}
-.win{color:var(--win)}.loss{color:var(--loss)}
-.top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 16px}
-.ava{width:96px;height:96px;border-radius:50%;background:var(--line);object-fit:cover;flex:none}
-.name{font-size:30px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
-.rank{font-size:18px;font-weight:500;line-height:1.2;color:var(--gold);margin-top:2px;display:flex;align-items:center;justify-content:center;gap:6px}
-.wr+.wr{margin-top:18px}
-.wr-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.wr-row b{font-weight:500;font-size:17px}
-.num{font-size:28px;font-weight:600;line-height:1.1}
-.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:var(--win)}
-.bar.l i{background:var(--loss)}
-button{font:inherit;font-weight:500;color:var(--text);background:color-mix(in srgb,var(--text) 8%,var(--panel));border:0;border-radius:999px;padding:8px 18px;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.form{display:flex;gap:3px;margin-top:12px}
-.form i{flex:1;height:8px;border-radius:2px}
-.form i.w{background:var(--win)}.form i.l{background:var(--loss)}
-.item{display:flex;align-items:center;gap:12px;padding:9px 0;color:inherit;text-decoration:none}
-.item+.item{border-top:1px solid var(--line)}
-.mt{background:color-mix(in srgb,var(--text) 4%,transparent);border-radius:16px;padding:4px 12px;margin-bottom:10px}
-.mt.w{box-shadow:inset 3px 0 0 var(--win)}.mt.l{box-shadow:inset 3px 0 0 var(--loss)}
-.mt:last-child{margin-bottom:0}
-.mt .item{align-items:center}
-.hl{display:flex;align-items:baseline;gap:8px;min-width:0}
-.hl b{display:block;min-width:0}
-.hl .sep{color:var(--mute)}
-.hl .res{flex:none}
-.dot{color:var(--mute);margin:0 8px}
-.dur{color:var(--mute);font-weight:500}
-.mt .hi{width:72px;height:41px}
-.mt .grow{display:flex;flex-direction:column;justify-content:center;gap:2px}
-.mt .hl{height:22px;line-height:22px}
-.mt .kda{line-height:26px}
-.mt .res{width:auto;text-align:left}
-.mt .kda{text-align:left}
-.hi{width:58px;height:33px;border-radius:8px;object-fit:cover;background:var(--panel);flex:none}
-.grow{flex:1;min-width:0}
-.grow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kda{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
-.kda u{text-decoration:none}
-.res{width:78px;text-align:right;font-weight:500}
-.hr{text-align:right;min-width:70px}
-.hr .num{font-size:20px}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.msg{padding:40px 0;text-align:center;color:var(--mute)}
-html{scroll-behavior:smooth}
-.rv{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
-.rv.in{opacity:1;transform:none}
-.medal{position:relative;width:34px;height:34px;flex:none}
-.medal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.it{width:46px;height:34px;border-radius:8px;object-fit:cover;background:var(--soft)}
-.it.em{display:block;background:color-mix(in srgb,var(--text) 6%,transparent)}
-.it.bp{opacity:.55}.it.nu{width:38px;height:38px;border-radius:50%}
-.kda .sep{color:var(--mute);margin:0 6px}
-.mt .item{gap:10px}
-.mt .kda{white-space:nowrap;font-size:clamp(13px,4vw,17px)}
-.mt .res{font-size:.9em}.hl .dot{margin:0}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}}
-.chev{color:var(--mute);font-size:24px;line-height:1;flex:none}
-.back{margin-bottom:12px}
-.mhead{text-align:center}
-.mres{font-size:26px;font-weight:700}
-.msc{font-size:34px;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums}
-.pl{padding:10px 0}.pl+.pl{border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
-.pl.me{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:14px;padding:10px 12px;margin:0 -12px}
-.pt{display:flex;align-items:center;gap:10px}
-.ps{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px;font-size:13px;color:var(--mute)}
-.ps b{color:var(--text);font-weight:500}
-.ps span{white-space:nowrap}
-.ir{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;align-items:center}
-.ir .it{width:100%;height:auto;aspect-ratio:4/3}
-.ir .it.nu{width:78%;aspect-ratio:1;border-radius:50%;justify-self:center}
-.tb{position:fixed;left:0;right:0;top:0;z-index:50;height:calc(var(--top,24px) + 56px);padding-top:var(--top,24px);display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);opacity:0;pointer-events:none;transition:opacity .2s ease}
-.tb.on{opacity:1}
-.tb-t{font-size:18px;font-weight:600;max-width:calc(100% - 140px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-b{position:absolute;left:12px;top:calc(var(--top,24px) + 6px);width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--text) 10%,transparent)}
-.tb.on .tb-b{pointer-events:auto}
-.tb-b svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.tb-pf{position:absolute;left:64px;right:62px;top:var(--top,24px);height:56px;display:flex;flex-direction:column;justify-content:center;min-width:0;opacity:0;will-change:transform,opacity}
-.tb-pf b{font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-pf span{font-size:13px;line-height:1.2;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-m{position:absolute;right:16px;top:calc(var(--top,24px) + 12px);width:32px;height:32px;opacity:0;will-change:transform,opacity}
-.tb-m .medal{width:32px;height:32px}
-.fa{position:fixed;left:0;top:0;width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--line);z-index:51;display:none;transform-origin:0 0;pointer-events:none;will-change:transform}
-.tb{transition:none}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dota 2 Stats</title>
+  <style>
+    :root {
+      --bg: #101820;
+      --panel: #18232f;
+      --soft: #18232f;
+      --line: #26364a;
+      --text: #e8edf3;
+      --mute: #8497ab;
+      --accent: #4da6ff;
+      --win: #4cc9a0;
+      --loss: #e5546a;
+      --gold: #d9ae55;
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.4 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: max(16px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased
+    }
+
+    #app {
+      max-width: 720px;
+      margin: 0 auto
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums
+    }
+
+    h2 {
+      font-size: 19px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-align: center
+    }
+
+    .top,
+    section {
+      background: var(--panel);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 12px
+    }
+
+    .mute {
+      color: var(--mute);
+      font-size: 13px
+    }
+
+    .win {
+      color: var(--win)
+    }
+
+    .loss {
+      color: var(--loss)
+    }
+
+    .top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 20px 16px
+    }
+
+    .ava {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--line);
+      object-fit: cover;
+      flex: none
+    }
+
+    .name {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.15;
+      overflow-wrap: anywhere
+    }
+
+    .rank {
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--gold);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px
+    }
+
+    .wr+.wr {
+      margin-top: 18px
+    }
+
+    .wr-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px
+    }
+
+    .wr-row b {
+      font-weight: 500;
+      font-size: 17px
+    }
+
+    .num {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.1
+    }
+
+    .bar {
+      height: 5px;
+      border-radius: 3px;
+      background: var(--line);
+      overflow: hidden;
+      margin-top: 8px
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--win)
+    }
+
+    .bar.l i {
+      background: var(--loss)
+    }
+
+    button {
+      font: inherit;
+      font-weight: 500;
+      color: var(--text);
+      background: color-mix(in srgb, var(--text) 8%, var(--panel));
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 18px;
+      cursor: pointer
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    .form {
+      display: flex;
+      gap: 3px;
+      margin-top: 12px
+    }
+
+    .form i {
+      flex: 1;
+      height: 8px;
+      border-radius: 2px
+    }
+
+    .form i.w {
+      background: var(--win)
+    }
+
+    .form i.l {
+      background: var(--loss)
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      color: inherit;
+      text-decoration: none
+    }
+
+    .item+.item {
+      border-top: 1px solid var(--line)
+    }
+
+    .mt {
+      background: color-mix(in srgb, var(--text) 4%, transparent);
+      border-radius: 16px;
+      padding: 4px 12px;
+      margin-bottom: 10px
+    }
+
+    .mt.w {
+      box-shadow: inset 3px 0 0 var(--win)
+    }
+
+    .mt.l {
+      box-shadow: inset 3px 0 0 var(--loss)
+    }
+
+    .mt:last-child {
+      margin-bottom: 0
+    }
+
+    .mt .item {
+      align-items: center
+    }
+
+    .hl {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0
+    }
+
+    .hl b {
+      display: block;
+      min-width: 0
+    }
+
+    .hl .sep {
+      color: var(--mute)
+    }
+
+    .hl .res {
+      flex: none
+    }
+
+    .dot {
+      color: var(--mute);
+      margin: 0 8px
+    }
+
+    .dur {
+      color: var(--mute);
+      font-weight: 500
+    }
+
+    .mt .hi {
+      width: 72px;
+      height: 41px
+    }
+
+    .mt .grow {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px
+    }
+
+    .mt .hl {
+      height: 22px;
+      line-height: 22px
+    }
+
+    .mt .kda {
+      line-height: 26px
+    }
+
+    .mt .res {
+      width: auto;
+      text-align: left
+    }
+
+    .mt .kda {
+      text-align: left
+    }
+
+    .hi {
+      width: 58px;
+      height: 33px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--panel);
+      flex: none
+    }
+
+    .grow {
+      flex: 1;
+      min-width: 0
+    }
+
+    .grow b {
+      display: block;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .kda {
+      font-size: 17px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      text-align: right
+    }
+
+    .kda u {
+      text-decoration: none
+    }
+
+    .res {
+      width: 78px;
+      text-align: right;
+      font-weight: 500
+    }
+
+    .hr {
+      text-align: right;
+      min-width: 70px
+    }
+
+    .hr .num {
+      font-size: 20px
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .msg {
+      padding: 40px 0;
+      text-align: center;
+      color: var(--mute)
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    .rv {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .5s ease, transform .5s cubic-bezier(.2, .7, .2, 1)
+    }
+
+    .rv.in {
+      opacity: 1;
+      transform: none
+    }
+
+    .medal {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      flex: none
+    }
+
+    .medal img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain
+    }
+
+    .it {
+      width: 46px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--soft)
+    }
+
+    .it.em {
+      display: block;
+      background: color-mix(in srgb, var(--text) 6%, transparent)
+    }
+
+    .it.bp {
+      opacity: .55
+    }
+
+    .it.nu {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%
+    }
+
+    .kda .sep {
+      color: var(--mute);
+      margin: 0 6px
+    }
+
+    .mt .item {
+      gap: 10px
+    }
+
+    .mt .kda {
+      white-space: nowrap;
+      font-size: clamp(13px, 4vw, 17px)
+    }
+
+    .mt .res {
+      font-size: .9em
+    }
+
+    .hl .dot {
+      margin: 0
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      html {
+        scroll-behavior: auto
+      }
+
+      .rv {
+        opacity: 1;
+        transform: none;
+        transition: none
+      }
+    }
+
+    .chev {
+      color: var(--mute);
+      font-size: 24px;
+      line-height: 1;
+      flex: none
+    }
+
+    .back {
+      margin-bottom: 12px
+    }
+
+    .mhead {
+      text-align: center
+    }
+
+    .mres {
+      font-size: 26px;
+      font-weight: 700
+    }
+
+    .msc {
+      font-size: 34px;
+      font-weight: 700;
+      margin: 6px 0;
+      font-variant-numeric: tabular-nums
+    }
+
+    .pl {
+      padding: 10px 0
+    }
+
+    .pl+.pl {
+      border-top: 1px solid color-mix(in srgb, var(--line) 50%, transparent)
+    }
+
+    .pl.me {
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 0 -12px
+    }
+
+    .pt {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .ps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 12px;
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--mute)
+    }
+
+    .ps b {
+      color: var(--text);
+      font-weight: 500
+    }
+
+    .ps span {
+      white-space: nowrap
+    }
+
+    .ir {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+      align-items: center
+    }
+
+    .ir .it {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4/3
+    }
+
+    .ir .it.nu {
+      width: 78%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      justify-self: center
+    }
+
+    .tb {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      z-index: 50;
+      height: calc(var(--top, 24px) + 56px);
+      padding-top: var(--top, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--bg) 15%, transparent);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease
+    }
+
+    .tb.on {
+      opacity: 1
+    }
+
+    .tb-t {
+      font-size: 18px;
+      font-weight: 600;
+      max-width: calc(100% - 140px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .tb-b {
+      position: absolute;
+      left: 12px;
+      top: calc(var(--top, 24px) + 6px);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--text) 10%, transparent)
+    }
+
+    .tb.on .tb-b {
+      pointer-events: auto
+    }
+
+    .tb-b svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round
+    }
+
+    .tb-pf {
+      position: absolute;
+      left: 64px;
+      right: 62px;
+      top: var(--top, 24px);
+      height: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      opacity: 0;
+      will-change: transform, opacity
+    }
+
+    .tb-pf b {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .tb-pf span {
+      font-size: 13px;
+      line-height: 1.2;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .tb-m {
+      position: absolute;
+      right: 16px;
+      top: calc(var(--top, 24px) + 12px);
+      width: 32px;
+      height: 32px;
+      opacity: 0;
+      will-change: transform, opacity
+    }
+
+    .tb-m .medal {
+      width: 32px;
+      height: 32px
+    }
+
+    .fa {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--line);
+      z-index: 51;
+      display: none;
+      transform-origin: 0 0;
+      pointer-events: none;
+      will-change: transform
+    }
+
+    .tb {
+      transition: none
+    }
+  </style>
 </head>
+
 <body>
-<div class="tb" id="tb"></div>
-<div id="app"><div class="msg">Загружаю статистику…</div></div>
-<script>
-// Collapsing profile bar: the big avatar flies to the left, nick + rank fade in, medal slides in on the right.
-(function () {
-  var tb = document.getElementById("tb"), fa = null, pfEl = null, mdEl = null;
-  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
-  var ease = function (p) { return p * p * (3 - 2 * p); };
-  window.buildBar = function (d) {
-    if (fa) fa.remove();
-    fa = null;
-    tb.innerHTML = '<div class="tb-pf"><b></b><span></span></div><div class="tb-m"></div>';
-    pfEl = tb.querySelector(".tb-pf");
-    mdEl = tb.querySelector(".tb-m");
-    pfEl.querySelector("b").textContent = d.name;
-    pfEl.querySelector("span").textContent = d.rank;
-    mdEl.innerHTML = d.medal || "";
-    if (d.ava) { fa = document.createElement("img"); fa.src = d.ava; fa.alt = ""; }
-    else { fa = document.createElement("div"); }
-    fa.className = "fa";
-    document.body.appendChild(fa);
-    upd();
-  };
-  function upd() {
-    var top = document.querySelector(".top"), big = document.querySelector(".top .ava");
-    if (!top || !big || !fa) {
-      tb.style.opacity = 0;
-      if (fa) fa.style.display = "none";
-      return;
+  <div class="tb" id="tb"></div>
+  <div id="app">
+    <div class="msg">Загружаю статистику…</div>
+  </div>
+  <script>
+    // Collapsing profile bar: the big avatar flies to the left, nick + rank fade in, medal slides in on the right.
+    (function () {
+      var tb = document.getElementById("tb"), fa = null, pfEl = null, mdEl = null;
+      var clamp = function (v) {return v < 0 ? 0 : v > 1 ? 1 : v;};
+      var ease = function (p) {return p * p * (3 - 2 * p);};
+      window.buildBar = function (d) {
+        if (fa) fa.remove();
+        fa = null;
+        tb.innerHTML = '<div class="tb-pf"><b></b><span></span></div><div class="tb-m"></div>';
+        pfEl = tb.querySelector(".tb-pf");
+        mdEl = tb.querySelector(".tb-m");
+        pfEl.querySelector("b").textContent = d.name;
+        pfEl.querySelector("span").textContent = d.rank;
+        mdEl.innerHTML = d.medal || "";
+        if (d.ava) {fa = document.createElement("img"); fa.src = d.ava; fa.alt = "";}
+        else {fa = document.createElement("div");}
+        fa.className = "fa";
+        document.body.appendChild(fa);
+        upd();
+      };
+      function upd() {
+        var top = document.querySelector(".top"), big = document.querySelector(".top .ava");
+        if (!top || !big || !fa) {
+          tb.style.opacity = 0;
+          if (fa) fa.style.display = "none";
+          return;
+        }
+        var t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 24;
+        var barH = t + 56;
+        var r = big.getBoundingClientRect();
+        var p = clamp(window.scrollY / 100), e = ease(p);
+        tb.style.opacity = p;
+        var q = clamp((p - 0.45) / 0.55), qe = ease(q);
+        pfEl.style.opacity = qe;
+        pfEl.style.transform = "translateY(" + ((1 - qe) * 10) + "px)";
+        mdEl.style.opacity = qe;
+        mdEl.style.transform = "translateX(" + ((1 - qe) * 18) + "px)";
+        var shift = 42 * e;
+
+        // Сдвигаем профиль вверх и постепенно растворяем его
+        top.style.transform = `translate3d(0, ${-shift}px, 0)`;
+        top.style.marginBottom = `${12 - shift}px`;
+        top.style.opacity = 1 - e;
+
+        // Постепенно скрываем текст
+        var txt = top.lastElementChild;
+        if (txt) txt.style.opacity = 1 - clamp(p * 1.8);
+        if (p > 0) {
+          var size = r.width + (36 - r.width) * e;
+          var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          cx += (34 - cx) * e;
+          cy += ((t + 28) - cy) * e;
+          var sc = size / 36;
+          fa.style.display = "block";
+          fa.style.transform = "translate3d(" + (cx - 18 * sc) + "px," + (cy - 18 * sc) + "px,0) scale(" + sc + ")";
+          big.style.visibility = "hidden";
+        } else {
+          fa.style.display = "none";
+          big.style.visibility = "";
+        }
+      }
+      addEventListener("scroll", upd, {passive: true});
+      addEventListener("resize", upd);
+      window.updBar = upd;
+    })();
+  </script>
+  <script>
+    const API = "https://api.opendota.com/api";
+    const IMG = "https://cdn.cloudflare.steamstatic.com";
+    const RANKS = "https://www.opendota.com/assets/images/dota2/rank_icons";
+    const ID = new URLSearchParams(location.search).get("id") || "1856946618";
+    const MEDALS = ["", "Herald", "Guardian", "Crusader", "Archon", "Legend", "Ancient", "Divine", "Immortal"];
+    const S = {full: {}, cur: null, scroll: 0, n: 25, p: null, wl: null, mt: [], hs: [], H: {}, at: 0};
+
+    // The Android host injects the active Telegram/ExteraGram palette here.
+    // The fallback palette above keeps the page usable in a normal browser.
+    window.applyTelegramTheme = function (theme) {
+      if (!theme || typeof theme !== "object") return;
+      const vars = {
+        bg: "--bg",
+        panel: "--panel",
+        soft: "--soft",
+        line: "--line",
+        text: "--text",
+        mute: "--mute",
+        accent: "--accent"
+      };
+      for (const [key, cssVar] of Object.entries(vars)) {
+        const value = theme[key];
+        if (typeof value === "string" && /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(value)) {
+          document.documentElement.style.setProperty(cssVar, value);
+        }
+      }
+      if (typeof theme.dark === "boolean") {
+        document.documentElement.style.colorScheme = theme.dark ? "dark" : "light";
+      }
+    };
+
+    const $ = s => document.querySelector(s);
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+    const get = p => fetch(API + p).then(r => {if (!r.ok) throw new Error(p + " → " + r.status); return r.json();});
+    const pct = (w, l) => (w + l) ? w / (w + l) * 100 : null;
+    const fp = v => v == null ? "—" : v.toFixed(1) + "%";
+    const cls = v => v == null ? "" : v >= 50 ? "win" : "loss";
+    const dur = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    const ago = ts => {
+      const s = Math.max(0, Date.now() / 1000 - ts);
+      if (s < 3600) return Math.max(1, Math.floor(s / 60)) + " мин назад";
+      if (s < 86400) return Math.floor(s / 3600) + " ч назад";
+      return Math.floor(s / 86400) + " дн назад";
+    };
+    const hero = id => S.H[id] || {name: "Герой #" + id, img: ""};
+    const pic = h => h.img ? `<img class="hi" src="${esc(h.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="hi"></span>`;
+
+    async function load() {
+      $("#app").innerHTML = '<div class="msg">Загружаю статистику…</div>';
+      const res = await Promise.allSettled([
+        get(`/players/${ID}`),
+        get(`/players/${ID}/wl`),
+        get(`/players/${ID}/matches?limit=25&significant=0`),
+        get(`/players/${ID}/heroes`),
+        get("/constants/heroes")
+      ]);
+      const v = res.map(r => r.status === "fulfilled" ? r.value : null);
+      if (res.every(r => r.status === "rejected")) {
+        $("#app").innerHTML = `<div class="msg">Не получилось загрузить<br><span class="mute">${esc(res[0].reason && res[0].reason.message)}</span><br><br><button onclick="load()">Повторить</button></div>`;
+        return;
+      }
+      S.p = v[0]; S.wl = v[1]; S.mt = Array.isArray(v[2]) ? v[2] : []; S.hs = Array.isArray(v[3]) ? v[3] : [];
+      S.H = {};
+      if (v[4]) for (const k in v[4]) {
+        const h = v[4][k];
+        S.H[k] = {name: h.localized_name, img: h.img ? IMG + h.img.split("?")[0] : ""};
+      }
+      S.at = Date.now();
+      route();
     }
-    var t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 24;
-    var barH = t + 56;
-    var r = big.getBoundingClientRect();
-    var p = clamp(window.scrollY / 100), e = ease(p);
-    tb.style.opacity = p;
-    var q = clamp((p - 0.45) / 0.55), qe = ease(q);
-    pfEl.style.opacity = qe;
-    pfEl.style.transform = "translateY(" + ((1 - qe) * 10) + "px)";
-    mdEl.style.opacity = qe;
-    mdEl.style.transform = "translateX(" + ((1 - qe) * 18) + "px)";
-    var txt = top.lastElementChild;
-    if (txt) txt.style.opacity = 1 - clamp(p * 1.8);
-    if (p > 0) {
-      var size = r.width + (36 - r.width) * e;
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      cx += (34 - cx) * e;
-      cy += ((t + 28) - cy) * e;
-      var sc = size / 36;
-      fa.style.display = "block";
-      fa.style.transform = "translate3d(" + (cx - 18 * sc) + "px," + (cy - 18 * sc) + "px,0) scale(" + sc + ")";
-      big.style.visibility = "hidden";
-    } else {
-      fa.style.display = "none";
-      big.style.visibility = "";
-    }
-  }
-  addEventListener("scroll", upd, { passive: true });
-  addEventListener("resize", upd);
-  window.updBar = upd;
-})();
-</script>
-<script>
-const API = "https://api.opendota.com/api";
-const IMG = "https://cdn.cloudflare.steamstatic.com";
-const RANKS = "https://www.opendota.com/assets/images/dota2/rank_icons";
-const ID = new URLSearchParams(location.search).get("id") || "1856946618";
-const MEDALS = ["", "Herald", "Guardian", "Crusader", "Archon", "Legend", "Ancient", "Divine", "Immortal"];
-const S = { full: {}, cur: null, scroll: 0, n: 25, p: null, wl: null, mt: [], hs: [], H: {}, at: 0 };
 
-// The Android host injects the active Telegram/ExteraGram palette here.
-// The fallback palette above keeps the page usable in a normal browser.
-window.applyTelegramTheme = function (theme) {
-  if (!theme || typeof theme !== "object") return;
-  const vars = {
-    bg: "--bg",
-    panel: "--panel",
-    soft: "--soft",
-    line: "--line",
-    text: "--text",
-    mute: "--mute",
-    accent: "--accent"
-  };
-  for (const [key, cssVar] of Object.entries(vars)) {
-    const value = theme[key];
-    if (typeof value === "string" && /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(value)) {
-      document.documentElement.style.setProperty(cssVar, value);
-    }
-  }
-  if (typeof theme.dark === "boolean") {
-    document.documentElement.style.colorScheme = theme.dark ? "dark" : "light";
-  }
-};
+    function render() {
+      const {p, wl, hs, n} = S;
+      const pf = (p && p.profile) || {};
+      const t = p && p.rank_tier, med = t ? Math.floor(t / 10) : 0, st = t ? t % 10 : 0;
+      const rank = t ? (MEDALS[med] || "?") + (st ? " " + st : "") : "Ранг не определён";
+      const medal = t ? `<div class="medal"><img src="${RANKS}/rank_icon_${med}.png" alt="" onerror="this.parentNode.style.display='none'">${st ? `<img src="${RANKS}/rank_star_${st}.png" alt="" onerror="this.style.display='none'">` : ""}</div>` : "";
+      const sl = S.mt.slice(0, n).map(m => ({...m, won: (m.player_slot < 128) === !!m.radiant_win}));
+      const w = sl.filter(m => m.won).length, l = sl.length - w;
+      const all = wl ? pct(wl.win, wl.lose) : null, rec = pct(w, l);
+      const top5 = hs.filter(h => h.games > 0).sort((a, b) => b.games - a.games).slice(0, 5);
 
-const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const get = p => fetch(API + p).then(r => { if (!r.ok) throw new Error(p + " → " + r.status); return r.json(); });
-const pct = (w, l) => (w + l) ? w / (w + l) * 100 : null;
-const fp = v => v == null ? "—" : v.toFixed(1) + "%";
-const cls = v => v == null ? "" : v >= 50 ? "win" : "loss";
-const dur = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-const ago = ts => {
-  const s = Math.max(0, Date.now() / 1000 - ts);
-  if (s < 3600) return Math.max(1, Math.floor(s / 60)) + " мин назад";
-  if (s < 86400) return Math.floor(s / 3600) + " ч назад";
-  return Math.floor(s / 86400) + " дн назад";
-};
-const hero = id => S.H[id] || { name: "Герой #" + id, img: "" };
-const pic = h => h.img ? `<img class="hi" src="${esc(h.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="hi"></span>`;
-
-async function load() {
-  $("#app").innerHTML = '<div class="msg">Загружаю статистику…</div>';
-  const res = await Promise.allSettled([
-    get(`/players/${ID}`),
-    get(`/players/${ID}/wl`),
-    get(`/players/${ID}/matches?limit=25&significant=0`),
-    get(`/players/${ID}/heroes`),
-    get("/constants/heroes")
-  ]);
-  const v = res.map(r => r.status === "fulfilled" ? r.value : null);
-  if (res.every(r => r.status === "rejected")) {
-    $("#app").innerHTML = `<div class="msg">Не получилось загрузить<br><span class="mute">${esc(res[0].reason && res[0].reason.message)}</span><br><br><button onclick="load()">Повторить</button></div>`;
-    return;
-  }
-  S.p = v[0]; S.wl = v[1]; S.mt = Array.isArray(v[2]) ? v[2] : []; S.hs = Array.isArray(v[3]) ? v[3] : [];
-  S.H = {};
-  if (v[4]) for (const k in v[4]) {
-    const h = v[4][k];
-    S.H[k] = { name: h.localized_name, img: h.img ? IMG + h.img.split("?")[0] : "" };
-  }
-  S.at = Date.now();
-  route();
-}
-
-function render() {
-  const { p, wl, hs, n } = S;
-  const pf = (p && p.profile) || {};
-  const t = p && p.rank_tier, med = t ? Math.floor(t / 10) : 0, st = t ? t % 10 : 0;
-  const rank = t ? (MEDALS[med] || "?") + (st ? " " + st : "") : "Ранг не определён";
-  const medal = t ? `<div class="medal"><img src="${RANKS}/rank_icon_${med}.png" alt="" onerror="this.parentNode.style.display='none'">${st ? `<img src="${RANKS}/rank_star_${st}.png" alt="" onerror="this.style.display='none'">` : ""}</div>` : "";
-  const sl = S.mt.slice(0, n).map(m => ({ ...m, won: (m.player_slot < 128) === !!m.radiant_win }));
-  const w = sl.filter(m => m.won).length, l = sl.length - w;
-  const all = wl ? pct(wl.win, wl.lose) : null, rec = pct(w, l);
-  const top5 = hs.filter(h => h.games > 0).sort((a, b) => b.games - a.games).slice(0, 5);
-
-  $("#app").innerHTML = `
+      $("#app").innerHTML = `
   <div class="top">
     ${pf.avatarfull ? `<img class="ava" src="${esc(pf.avatarfull)}" alt="">` : `<span class="ava"></span>`}
     <div>
@@ -277,117 +832,118 @@ function render() {
   <section>
     <h2>Любимые герои</h2>
     ${top5.length ? top5.map(h => {
-      const hh = hero(h.hero_id), wr = pct(h.win, h.games - h.win);
-      return `<div class="item">${pic(hh)}
+        const hh = hero(h.hero_id), wr = pct(h.win, h.games - h.win);
+        return `<div class="item">${pic(hh)}
         <div class="grow"><b>${esc(hh.name)}</b><div class="mute">${h.games} игр</div>
         <div class="bar ${wr >= 50 ? "" : "l"}"><i style="width:${wr || 0}%"></i></div></div>
         <div class="hr"><div class="num ${cls(wr)}">${fp(wr)}</div></div></div>`;
-    }).join("") : `<div class="mute">Данных по героям пока нет</div>`}
+      }).join("") : `<div class="mute">Данных по героям пока нет</div>`}
   </section>
 
   <section>
     <h2>История матчей</h2>
     ${sl.length ? sl.map(m => {
-      const hh = hero(m.hero_id);
-      const id = m.match_id;
-      return `<div class="mt ${m.won ? "w" : "l"}">
+        const hh = hero(m.hero_id);
+        const id = m.match_id;
+        return `<div class="mt ${m.won ? "w" : "l"}">
         <a class="item" href="#m${id}">
         ${pic(hh)}
         <div class="grow"><div class="hl"><b>${esc(hh.name)}</b><span class="dot">•</span><span class="dur">${dur(m.duration || 0)}</span></div>
         <div class="kda">${m.kills}/<u>${m.deaths}</u>/${m.assists}<span class="sep">|</span><span class="res ${m.won ? "win" : "loss"}">${m.won ? "Победа" : "Поражение"}</span></div></div><span class="chev">›</span></a></div>`;
-    }).join("") : `<div class="mute">Матчей не нашлось. Проверь, что в настройках Dota 2 включена «Публичная история матчей».</div>`}
+      }).join("") : `<div class="mute">Матчей не нашлось. Проверь, что в настройках Dota 2 включена «Публичная история матчей».</div>`}
   </section>
 
   <section class="foot">
-    <span class="mute">Данные OpenDota, обновлено в ${new Date(S.at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</span>
+    <span class="mute">Данные OpenDota, обновлено в ${new Date(S.at).toLocaleTimeString("ru-RU", {hour: "2-digit", minute: "2-digit"})}</span>
     <button onclick="load()">Обновить</button>
   </section>`;
-  buildBar({ ava: pf.avatarfull || "", name: pf.personaname || "Игрок", rank: rank, medal: medal });
-  reveal();
-}
+      buildBar({ava: pf.avatarfull || "", name: pf.personaname || "Игрок", rank: rank, medal: medal});
+      reveal();
+    }
 
-const n0 = v => v != null ? Number(v).toLocaleString("ru-RU") : "—";
+    const n0 = v => v != null ? Number(v).toLocaleString("ru-RU") : "—";
 
-function itemsRow(p) {
-  if (!S.itm) return "";
-  const one = (id, c) => {
-    const nm = id && S.itm[id];
-    return nm ? `<img class="it ${c}" src="${IMG}/apps/dota2/images/dota_react/items/${esc(nm)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="it em ${c}"></span>`;
-  };
-  return `<div class="ir">${[0, 1, 2, 3, 4, 5].map(i => one(p["item_" + i], "")).join("")}${one(p.item_neutral, "nu")}</div>`;
-}
+    function itemsRow(p) {
+      if (!S.itm) return "";
+      const one = (id, c) => {
+        const nm = id && S.itm[id];
+        return nm ? `<img class="it ${c}" src="${IMG}/apps/dota2/images/dota_react/items/${esc(nm)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="it em ${c}"></span>`;
+      };
+      return `<div class="ir">${[0, 1, 2, 3, 4, 5].map(i => one(p["item_" + i], "")).join("")}${one(p.item_neutral, "nu")}</div>`;
+    }
 
-function prow(p) {
-  const hh = hero(p.hero_id), me = String(p.account_id) === String(ID);
-  const nw = p.net_worth != null ? p.net_worth : p.total_gold;
-  const st = (l, v) => `<span>${l} <b>${v}</b></span>`;
-  return `<div class="pl${me ? " me" : ""}"><div class="pt">${pic(hh)}
+    function prow(p) {
+      const hh = hero(p.hero_id), me = String(p.account_id) === String(ID);
+      const nw = p.net_worth != null ? p.net_worth : p.total_gold;
+      const st = (l, v) => `<span>${l} <b>${v}</b></span>`;
+      return `<div class="pl${me ? " me" : ""}"><div class="pt">${pic(hh)}
     <div class="grow"><b>${esc(hh.name)}</b><div class="mute">${esc(p.personaname || p.name || "Аноним")}${p.level ? " · ур. " + p.level : ""}</div></div>
     <div class="kda">${p.kills}/<u>${p.deaths}</u>/${p.assists}</div></div>
     <div class="ps">${st("ЛХ/ДН", n0(p.last_hits) + "/" + n0(p.denies))}${st("GPM", n0(p.gold_per_min))}${st("XPM", n0(p.xp_per_min))}${st("Нетворс", n0(nw))}${st("Урон", n0(p.hero_damage))}${st("Башни", n0(p.tower_damage))}</div>
     ${itemsRow(p)}</div>`;
-}
+    }
 
-function matchHTML(d) {
-  const ps = d.players || [];
-  const rad = ps.filter(p => p.player_slot < 128), dire = ps.filter(p => p.player_slot >= 128);
-  const mine = ps.find(p => String(p.account_id) === String(ID));
-  const won = mine ? (mine.player_slot < 128) === !!d.radiant_win : null;
-  const res = won == null ? (d.radiant_win ? "Победа Сил Света" : "Победа Сил Тьмы") : won ? "Победа" : "Поражение";
-  const team = (t, list, win) => `<section><h2>${t}${win ? ' <span class="win">· победа</span>' : ""}</h2>${list.map(prow).join("")}</section>`;
-  return `<section class="mhead"><div class="mres ${won == null ? "" : won ? "win" : "loss"}">${res}</div>
+    function matchHTML(d) {
+      const ps = d.players || [];
+      const rad = ps.filter(p => p.player_slot < 128), dire = ps.filter(p => p.player_slot >= 128);
+      const mine = ps.find(p => String(p.account_id) === String(ID));
+      const won = mine ? (mine.player_slot < 128) === !!d.radiant_win : null;
+      const res = won == null ? (d.radiant_win ? "Победа Сил Света" : "Победа Сил Тьмы") : won ? "Победа" : "Поражение";
+      const team = (t, list, win) => `<section><h2>${t}${win ? ' <span class="win">· победа</span>' : ""}</h2>${list.map(prow).join("")}</section>`;
+      return `<section class="mhead"><div class="mres ${won == null ? "" : won ? "win" : "loss"}">${res}</div>
     <div class="msc">${d.radiant_score != null ? d.radiant_score : "–"} : ${d.dire_score != null ? d.dire_score : "–"}</div>
     <div class="mute">Свет : Тьма · ${dur(d.duration || 0)}${d.start_time ? " · " + ago(d.start_time) : ""}</div></section>
     ${team("Силы Света", rad, d.radiant_win)}${team("Силы Тьмы", dire, !d.radiant_win)}`;
-}
+    }
 
-function paintMatch(id) {
-  const d = S.full[id];
-  const body = d === "err" ? `<div class="msg">Не получилось загрузить матч<br><br><button onclick="retryM()">Повторить</button></div>`
-    : (!d || d === "load") ? `<div class="msg">Загружаю матч…</div>` : matchHTML(d);
-  $("#app").innerHTML = `<button class="back" onclick="history.back()">‹ Назад</button>${body}`;
-}
+    function paintMatch(id) {
+      const d = S.full[id];
+      const body = d === "err" ? `<div class="msg">Не получилось загрузить матч<br><br><button onclick="retryM()">Повторить</button></div>`
+        : (!d || d === "load") ? `<div class="msg">Загружаю матч…</div>` : matchHTML(d);
+      $("#app").innerHTML = `<button class="back" onclick="history.back()">‹ Назад</button>${body}`;
+    }
 
-async function showMatch(id) {
-  S.cur = id;
-  window.scrollTo(0, 0);
-  if (!S.full[id] || S.full[id] === "err") {
-    S.full[id] = "load"; paintMatch(id);
-    try {
-      if (!S.itm) { try { S.itm = await get("/constants/item_ids"); } catch (e) {} }
-      S.full[id] = await get("/matches/" + id);
-    } catch (e) { S.full[id] = "err"; }
-  }
-  if (S.cur === id) paintMatch(id);
-}
+    async function showMatch(id) {
+      S.cur = id;
+      window.scrollTo(0, 0);
+      if (!S.full[id] || S.full[id] === "err") {
+        S.full[id] = "load"; paintMatch(id);
+        try {
+          if (!S.itm) {try {S.itm = await get("/constants/item_ids");} catch (e) { } }
+          S.full[id] = await get("/matches/" + id);
+        } catch (e) {S.full[id] = "err";}
+      }
+      if (S.cur === id) paintMatch(id);
+    }
 
-function retryM() { const id = S.cur; if (id) { S.full[id] = null; showMatch(id); } }
+    function retryM() {const id = S.cur; if (id) {S.full[id] = null; showMatch(id);} }
 
-// The match page is a #m<id> route, so the Android back button simply returns to the list.
-function route() {
-  if (!S.at) return;
-  const m = /^#m(\d+)$/.exec(location.hash);
-  if (m) {
-    if (S.cur === null) S.scroll = window.scrollY;
-    showMatch(Number(m[1]));
-  } else {
-    S.cur = null;
-    render();
-    window.scrollTo(0, S.scroll || 0);
-  }
-}
-window.addEventListener("hashchange", route);
+    // The match page is a #m<id> route, so the Android back button simply returns to the list.
+    function route() {
+      if (!S.at) return;
+      const m = /^#m(\d+)$/.exec(location.hash);
+      if (m) {
+        if (S.cur === null) S.scroll = window.scrollY;
+        showMatch(Number(m[1]));
+      } else {
+        S.cur = null;
+        render();
+        window.scrollTo(0, S.scroll || 0);
+      }
+    }
+    window.addEventListener("hashchange", route);
 
-// Soft fade-in while scrolling; skipped when IntersectionObserver is missing.
-function reveal() {
-  if (!("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }), { threshold: 0.05 });
-  document.querySelectorAll(".top,section,.mt").forEach(el => { el.classList.add("rv"); io.observe(el); });
-}
+    // Soft fade-in while scrolling; skipped when IntersectionObserver is missing.
+    function reveal() {
+      if (!("IntersectionObserver" in window)) return;
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) {e.target.classList.add("in"); io.unobserve(e.target);}
+      }), {threshold: 0.05});
+      document.querySelectorAll(".top,section,.mt").forEach(el => {el.classList.add("rv"); io.observe(el);});
+    }
 
-load();
-</script>
+    load();
+  </script>
 </body>
+
 </html>
