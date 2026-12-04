@@ -85,10 +85,25 @@ html{scroll-behavior:smooth}
 .ir{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;align-items:center}
 .ir .it{width:100%;height:auto;aspect-ratio:4/3}
 .ir .it.nu{width:78%;aspect-ratio:1;border-radius:50%;justify-self:center}
+.tb{position:fixed;left:0;right:0;top:0;z-index:50;height:calc(var(--top,24px) + 56px);padding-top:var(--top,24px);display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);opacity:0;pointer-events:none;transition:opacity .2s ease}
+.tb.on{opacity:1}
+.tb-t{font-size:18px;font-weight:600;max-width:calc(100% - 140px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-b{position:absolute;left:12px;top:calc(var(--top,24px) + 6px);width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--text) 10%,transparent)}
+.tb.on .tb-b{pointer-events:auto}
+.tb-b svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
+<div class="tb" id="tb"></div>
 <div id="app"><div class="msg">Загружаю статистику…</div></div>
+<script>
+(function () {
+  var tb = document.getElementById("tb");
+  function upd() { tb.classList.toggle("on", window.scrollY > 40); }
+  addEventListener("scroll", upd, { passive: true });
+  upd();
+})();
+</script>
 <script>
 const API = "https://api.opendota.com/api";
 const IMG = "https://cdn.cloudflare.steamstatic.com";
