@@ -359,8 +359,8 @@
 
     .medal {
       position: relative;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       flex: none
     }
 
@@ -522,7 +522,7 @@
       right: 0;
       top: 0;
       z-index: 50;
-      height: calc(var(--top, 24px) + 56px);
+      height: calc(var(--top, 24px) + 60px);
       padding-top: var(--top, 24px);
       display: flex;
       align-items: center;
@@ -581,8 +581,8 @@
       position: absolute;
       left: 12px;
       top: calc(var(--top, 24px) + 6px);
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       padding: 0;
       display: flex;
@@ -607,10 +607,10 @@
 
     .tb-pf {
       position: absolute;
-      left: 64px;
+      left: 72px;
       right: 62px;
       top: var(--top, 24px);
-      height: 56px;
+      height: 60px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -641,23 +641,23 @@
       position: absolute;
       right: 16px;
       top: calc(var(--top, 24px) + 12px);
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       opacity: 0;
       will-change: transform, opacity
     }
 
     .tb-m .medal {
-      width: 32px;
-      height: 32px
+      width: 36px;
+      height: 36px
     }
 
     .fa {
       position: fixed;
       left: 0;
       top: 0;
-      width: 36px;
-      height: 36px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       object-fit: cover;
       background: var(--line);
@@ -708,7 +708,6 @@
           return;
         }
         var t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top")) || 24;
-        var barH = t + 56;
         var r = big.getBoundingClientRect();
         var p = clamp(window.scrollY / 100), e = ease(p);
         tb.style.opacity = p;
@@ -728,13 +727,13 @@
         var txt = top.lastElementChild;
         if (txt) txt.style.opacity = 1 - clamp(p * 1.8);
         if (p > 0) {
-          var size = r.width + (36 - r.width) * e;
+          var size = r.width + (48 - r.width) * e;
           var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-          cx += (34 - cx) * e;
-          cy += ((t + 28) - cy) * e;
-          var sc = size / 36;
+          cx += (36 - cx) * e;
+          cy += ((t + 30) - cy) * e;
+          var sc = size / 48;
           fa.style.display = "block";
-          fa.style.transform = "translate3d(" + (cx - 18 * sc) + "px," + (cy - 18 * sc) + "px,0) scale(" + sc + ")";
+          fa.style.transform = "translate3d(" + (cx - 24 * sc) + "px," + (cy - 24 * sc) + "px,0) scale(" + sc + ")";
           big.style.visibility = "hidden";
         } else {
           fa.style.display = "none";
